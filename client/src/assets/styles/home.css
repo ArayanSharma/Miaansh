@@ -1,0 +1,52 @@
+@theme {
+  --color-home-teal: #034b5c;
+  --color-home-medium: #327f91;
+  --color-home-coral: #f73e4b;
+  --color-home-cyan: #edf9fb;
+  --color-home-off-white: #f5f6f0;
+  --color-home-heading: #080808;
+  --color-home-muted: #545454;
+  --color-home-progress: #59c9d0;
+}
+
+@layer components {
+  .homepage,
+  .about-page {
+    color: var(--color-home-heading);
+    --container-max-width: 1250px;
+  }
+
+  :is(.homepage, .about-page) :is(h1, h2, h3, h4, h5, h6) {
+    color: inherit;
+    font-family: inherit;
+  }
+
+  .home-heading {
+    font-size: clamp(2rem, 3.35vw, 3rem);
+    line-height: 1.13;
+    font-weight: 700;
+    letter-spacing: -0.045em;
+    overflow-wrap: anywhere;
+  }
+
+  .home-description {
+    color: var(--home-copy, var(--color-home-muted));
+    font-size: clamp(1rem, 1.3vw, 1.1875rem);
+    line-height: 1.35;
+    white-space: pre-line;
+  }
+
+  .home-eyebrow {
+    color: var(--home-eyebrow, #226b7d);
+    font-size: 0.875rem;
+    font-weight: 650;
+    text-transform: uppercase;
+  }
+
+  .home-dark {
+    --home-copy: #effbff;
+    --home-eyebrow: #effbff;
+    background-color: var(--color-home-teal);
+    color: white;
+  }
+}

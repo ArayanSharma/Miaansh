@@ -1,0 +1,10 @@
+import { z } from "zod";
+import { baseContentFields, imageSchema } from "./common.schema.js";
+
+export const enquirySchema = z.object({
+  ...baseContentFields,
+  image: imageSchema,
+  submitButtonText: z.string().trim().min(1).max(80).default("Submit Enquiry"),
+  successMessage: z.string().trim().max(300).default("Thank you! Our team will contact you shortly."),
+  privacyText: z.string().trim().max(500).default(""),
+}).strict();

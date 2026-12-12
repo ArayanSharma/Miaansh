@@ -1,0 +1,59 @@
+:root {
+  /* Provisional brand colors — replace with verified Figma Dev Mode tokens */
+  --brand-primary: #123d3d;
+  --brand-primary-hover: #0b2e2e;
+  --brand-secondary: #287c7a;
+  --brand-secondary-hover: #206664;
+  --brand-accent: #d94f45;
+  --brand-accent-hover: #bd3c33;
+
+  /* Provisional text colors */
+  --text-heading: #171717;
+  --text-body: #666666;
+  --text-muted: #737373;
+  --text-inverse: #ffffff;
+
+  /* Provisional surface colors */
+  --surface-white: #ffffff;
+  --surface-light: #f7f7f5;
+  --surface-dark: #123d3d;
+  --border-default: #e5e7eb;
+
+  /* Provisional typography fallback until Figma font files are verified */
+  --font-heading-family: "DM Sans", Arial, sans-serif;
+  --font-body-family: "DM Sans", Arial, sans-serif;
+
+  /* Layout */
+  --container-max-width: 1280px;
+  --container-padding: 20px;
+  --section-spacing: 56px;
+
+  /* Border radius */
+  --radius-button: 6px;
+  --radius-card: 12px;
+  --radius-image: 12px;
+
+  /* Shadows */
+  --shadow-card: 0 4px 16px rgb(0 0 0 / 0.06);
+  --shadow-card-hover: 0 12px 30px rgb(0 0 0 / 0.12);
+
+  /* Transitions */
+  --transition-fast: 150ms;
+  --transition-normal: 250ms;
+  --transition-slow: 400ms;
+  --ease-standard: cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+@media (min-width: 768px) {
+  :root {
+    --container-padding: 32px;
+    --section-spacing: 72px;
+  }
+}
+
+@media (min-width: 1024px) {
+  :root {
+    --container-padding: 40px;
+    --section-spacing: 96px;
+  }
+}
