@@ -3,7 +3,7 @@ import { Camera, Mail, MapPin, Phone, SquarePlay } from "lucide-react";
 
 import { ROUTES, getServicePath } from "@/shared/constants/routes.constants";
 import SiteLogo from "./SiteLogo";
-import { PRIMARY_LINKS } from "./siteNavigation";
+import { usePrimaryLinks } from "./siteNavigation";
 
 const CHARTER_SERVICES = [
   ["Helicopter Charter Services", "helicopter-charter-services"],
@@ -89,6 +89,7 @@ function SocialLinks({ links }) {
 }
 
 export default function Footer({ logoSrc, contact = {}, socialLinks = {}, disclaimerHref, settings }) {
+  const quickLinks = usePrimaryLinks();
   return (
     <footer className="bg-[#03495d] text-[15px] leading-[21px] text-[#b6d2db]">
       <div className="mx-auto w-[calc(100%-2.5rem)] max-w-[1280px] pt-10 pb-8 md:w-[calc(100%-4rem)] lg:w-[calc(100%-6rem)] xl:pt-[62px] xl:pb-[51px]">
@@ -99,7 +100,7 @@ export default function Footer({ logoSrc, contact = {}, socialLinks = {}, discla
               {settings?.description || "Connecting destinations and creating extraordinary aviation experiences through personalised helicopter and aircraft charter solutions."}
             </p>
           </div>
-          <FooterNavigation title="Quick Links" links={PRIMARY_LINKS} />
+          <FooterNavigation title="Quick Links" links={quickLinks} />
           <FooterNavigation title="Charter Services" links={CHARTER_SERVICES.map(([label, slug]) => ({ label, to: getServicePath(slug) }))} />
           <FooterNavigation title="Specialised Services" links={SPECIALISED_SERVICES.map(([label, slug]) => ({ label, to: getServicePath(slug) }))} />
           <div>

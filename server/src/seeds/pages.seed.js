@@ -38,6 +38,12 @@ const seedPages = async () => {
               ...(page.pageKey === PAGE_KEYS.SERVICES && {
                 buttons: [{ label: "Request a Charter", href: "/request-charter", variant: "primary" }],
               }),
+              ...(page.pageKey === PAGE_KEYS.GALLERY && {
+                heading: "Extraordinary Journeys.\nCaptured in Every Frame.",
+                subheading: "Discover the world of Miaansh Aviation through a collection of aviation photographs, aircraft showcases, memorable journeys and unique aerial experiences.",
+                caption: "01  /  AVIATION EXPERIENCES",
+                buttons: [{ label: "Explore Our Gallery", href: "/gallery#gallery-grid", variant: "primary" }],
+              }),
               image: null,
               isVisible: page.pageKey !== PAGE_KEYS.HOME,
             },

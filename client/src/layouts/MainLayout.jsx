@@ -10,13 +10,15 @@ export default function MainLayout({ children }) {
   const settings = useSettings();
 
   const navigation = usePublicResource(getNavigation);
-  const paths = { about: ROUTES.ABOUT, services: ROUTES.SERVICES };
+  const paths = { about: ROUTES.ABOUT, services: ROUTES.SERVICES, gallery: ROUTES.GALLERY };
   for (const entry of navigation.data ?? []) {
     if (Object.hasOwn(paths, entry.pageKey) && entry.path) paths[entry.pageKey] = entry.path;
   }
 
+  const galleryVisible = !navigation.data || navigation.data.some((entry) => entry.pageKey === "gallery");
+
   return (
-    <PagePathsContext.Provider value={{ paths, loading: navigation.loading }}>
+    <PagePathsContext.Provider value={{ paths, galleryVisible, loading: navigation.loading }}>
       <Header logoSrc={settings?.branding?.logo?.url} settings={settings?.header} />
       {children}
       <Footer

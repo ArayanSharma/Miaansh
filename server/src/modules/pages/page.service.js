@@ -9,6 +9,7 @@ const mediaFields = "url altText width height format";
 const populatePageMedia = (query) => {
   return query
     .populate("banner.image", mediaFields)
+    .populate("banner.secondaryImage", mediaFields)
     .populate("banner.mobileImage", mediaFields)
     .populate("seo.ogImage", mediaFields);
 };
@@ -76,6 +77,7 @@ export const updatePage = async (id, data, adminId) => {
 
   await validateMediaReferences([
     data.banner?.image,
+    data.banner?.secondaryImage,
     data.banner?.mobileImage,
     data.seo?.ogImage,
   ]);

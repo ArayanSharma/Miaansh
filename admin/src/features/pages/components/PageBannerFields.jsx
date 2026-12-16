@@ -13,7 +13,7 @@ import { ImageField } from "@/features/sections/components/fields/ImageField";
 import { ButtonsField } from "@/features/sections/components/fields/ButtonsField";
 import { MediaSelectField } from "@/shared/components/media/MediaSelectField";
 
-export function PageBannerFields({ disabled }) {
+export function PageBannerFields({ gallery, disabled }) {
   const {
     register,
     control,
@@ -92,6 +92,15 @@ export function PageBannerFields({ disabled }) {
         />
       </div>
       <ImageField name="banner.mobileImage" label="Mobile Banner Image" disabled={disabled} />
+      {gallery && (
+        <>
+          <ImageField name="banner.secondaryImage" label="Overlapping aircraft image" disabled={disabled} />
+          <FormField label="Image caption" htmlFor="banner-caption" error={errors.banner?.caption?.message}>
+            <Textarea id="banner-caption" maxLength={100} disabled={disabled} {...register("banner.caption")} />
+          </FormField>
+          <p className="text-sm text-muted-foreground">Use /gallery#gallery-grid for the first button to scroll to the collection.</p>
+        </>
+      )}
       <ButtonsField name="banner.buttons" disabled={disabled} />
     </div>
   );

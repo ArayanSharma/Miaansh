@@ -280,6 +280,7 @@ const buildPublicPipeline = (filter, categorySlug) => {
       },
     },
     { $unwind: "$image" },
+    { $match: { "image.url": { $type: "string", $ne: "" }, "image.resourceType": "image" } },
   ];
 };
 

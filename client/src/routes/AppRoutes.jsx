@@ -9,6 +9,7 @@ import {
 import { ROUTES } from
   "@/shared/constants/routes.constants";
 
+import { usePageContent } from "@/features/cms/hooks/usePageContent";
 import { usePublicPagePath } from "@/features/cms/hooks/useAboutPath";
 
 import HomePage from
@@ -21,12 +22,25 @@ import NotFoundPage from
   "@/shared/components/feedback/NotFoundPage";
 
 const AboutPage = lazy(() => import("@/features/about/pages/AboutPage"));
+const GalleryPage = lazy(() => import("@/features/gallery/pages/GalleryPage"));
 const ServicesPage = lazy(() => import("@/features/services/pages/ServicesPage"));
 
 function CmsSlugPage() {
   const { slug } = useParams();
   const { path } = usePublicPagePath("services");
-  return path === `/${slug}` ? <ServicesPage /> : <AboutPage />;
+  const gallery = usePublicPagePath("gallery");
+  const about = usePublicPagePath("about");
+  const current = `/${slug}`;
+  // A published gallery can have a custom slug and be absent from navigation.
+  const unknown = ![path, gallery.path, about.path].includes(current);
+  const resolve = unknown && !gallery.visible && /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug);
+  const result = usePageContent(resolve ? slug : null);
+
+  if (gallery.path === current) return <GalleryPage />;
+  if (path === current) return <ServicesPage />;
+  if (unknown && gallery.loading) return <p role="status" className="p-6">Loading page...</p>;
+  if (resolve && result.data?.pageKey !== "about") return <GalleryPage resolved={result} />;
+  return <AboutPage />;
 }
 
 export default function AppRoutes() {
@@ -41,6 +55,7 @@ export default function AppRoutes() {
       <Route path={ROUTES.ABOUT} element={<Suspense fallback={<p role="status" className="p-6">Loading page…</p>}><AboutPage /></Suspense>} />
       <Route path={ROUTES.REQUEST_CHARTER} element={<Navigate to="/#charter-enquiry" replace />} />
       <Route path={ROUTES.SERVICES} element={<Suspense fallback={<p role="status" className="p-6">Loading services…</p>}><ServicesPage /></Suspense>} />
+      <Route path={ROUTES.GALLERY} element={<Suspense fallback={<p role="status" className="p-6">Loading gallery...</p>}><GalleryPage /></Suspense>} />
       <Route path="/:slug" element={<Suspense fallback={<p role="status" className="p-6">Loading page…</p>}><CmsSlugPage /></Suspense>} />
 
       {import.meta.env.DEV && (

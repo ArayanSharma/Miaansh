@@ -12,6 +12,8 @@ export const pageBannerSchema = z.object({
   subheading: z.string().trim().max(500),
 
   image: mediaIdSchema,
+  secondaryImage: mediaIdSchema.optional(),
+  caption: z.string().trim().max(100).optional(),
   mobileImage: mediaIdSchema.optional(),
   buttons: buttonsSchema,
 

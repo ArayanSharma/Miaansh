@@ -127,7 +127,7 @@ export function PageForm({ page, onSubmit, onCancel, initialTab = "general" }) {
               </TabsContent>
 
               <TabsContent value="banner">
-                <PageBannerFields disabled={isSubmitting} />
+                <PageBannerFields gallery={page.pageKey === "gallery"} disabled={isSubmitting} />
               </TabsContent>
 
               <TabsContent value="seo">

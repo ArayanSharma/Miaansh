@@ -6,6 +6,8 @@ const bannerSchema = new mongoose.Schema({
   heading: { type: String, trim: true, maxlength: 200, default: "" },
   subheading: { type: String, trim: true, maxlength: 500, default: "" },
   image: { type: mongoose.Schema.Types.ObjectId, ref: "Media", default: null },
+  secondaryImage: { type: mongoose.Schema.Types.ObjectId, ref: "Media", default: null },
+  caption: { type: String, trim: true, maxlength: 100, default: "" },
   mobileImage: { type: mongoose.Schema.Types.ObjectId, ref: "Media", default: null },
   buttons: {
     type: [new mongoose.Schema({

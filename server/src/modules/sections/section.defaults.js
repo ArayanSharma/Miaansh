@@ -190,8 +190,19 @@ export const DEFAULT_SECTIONS = {
     },
   ],
   [P.GALLERY]: [
-    { sectionKey: "gallery-list", name: "Gallery Listing", type: T.GALLERY, content: { heading: "Our Gallery", showFilters: true, limit: 24 } },
-    { sectionKey: "cta", name: "Call to Action", type: T.CTA, content: { heading: "Experience Aviation" } },
+    { sectionKey: "gallery-list", name: "Gallery Listing", type: T.GALLERY, content: {
+      heading: "A Different Perspective. An Extraordinary Experience.",
+      description: "From private helicopter journeys to grand celebrations and specialised aviation arrangements, explore the possibilities that aviation brings to life.",
+      showFilters: true, limit: 8,
+    } },
+    { sectionKey: "cta", name: "Call to Action", type: T.CTA, content: {
+      heading: "From Inspiring Moments to Your Own Extraordinary Journey.",
+      description: "Inspired by what you see? Share your travel requirements with our aviation team and discover personalised solutions for your next journey.",
+      buttons: [
+        { label: "Request a Helicopter Charter", href: "/request-charter", variant: "primary" },
+        { label: "Contact Our Team", href: "/contact-us", variant: "outline" },
+      ],
+    } },
   ],
   [P.BLOGS]: [{ sectionKey: "blogs-list", name: "Blogs Listing", type: T.BLOGS, content: { heading: "Latest Blogs", limit: 12 } }],
   [P.CONTACT]: [

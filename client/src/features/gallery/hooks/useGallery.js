@@ -1,9 +1,12 @@
 import { usePublicResource } from "@/shared/hooks/usePublicResource";
 import { getGallery, getGalleryCategories } from "../api/galleryApi";
 
-export function useGallery({ category, limit = 8, featuredOnly = false }) {
-  const params = { category: category || undefined, limit, isFeatured: featuredOnly || undefined };
-  return usePublicResource(getGallery, JSON.stringify(params));
+export function galleryKey({ category, page, limit = 8, featuredOnly = false }) {
+  return JSON.stringify({ page, category: category || undefined, limit, isFeatured: featuredOnly || undefined });
+}
+
+export function useGallery(options) {
+  return usePublicResource(getGallery, galleryKey(options));
 }
 
 export const useGalleryCategories = (enabled) => usePublicResource(enabled ? getGalleryCategories : null);

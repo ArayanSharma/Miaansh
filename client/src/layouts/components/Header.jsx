@@ -5,7 +5,7 @@ import { Sheet, SheetClose, SheetContent, SheetTitle, SheetTrigger } from "@/com
 import { useAboutPath, usePublicPagePath } from "@/features/cms/hooks/useAboutPath";
 import { ROUTES } from "@/shared/constants/routes.constants";
 import SiteLogo from "./SiteLogo";
-import { PRIMARY_LINKS } from "./siteNavigation";
+import { usePrimaryLinks } from "./siteNavigation";
 
 const NAV_LINK_CLASS = "site-nav-link rounded-sm transition-colors hover:text-home-teal aria-[current=page]:text-[#b92335] focus-visible:outline-2 focus-visible:outline-offset-4 motion-reduce:transition-none";
 
@@ -15,7 +15,7 @@ export default function Header({ logoSrc, settings }) {
   const { path: aboutPath } = useAboutPath();
   const { path: servicesPath } = usePublicPagePath("services");
   const cmsPaths = { [ROUTES.ABOUT]: aboutPath, [ROUTES.SERVICES]: servicesPath };
-  const navLinks = PRIMARY_LINKS.map((link) => ({ ...link, to: cmsPaths[link.to] || link.to }));
+  const navLinks = usePrimaryLinks().map((link) => ({ ...link, to: cmsPaths[link.to] || link.to }));
   const showNavigation = settings?.showNavigation !== false;
   const showCTA = settings?.showCTA !== false;
   const ctaLabel = settings?.ctaText || "Request a Charter";

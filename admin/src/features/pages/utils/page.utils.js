@@ -31,6 +31,10 @@ export function normalizePageValues(page) {
       subheading: page.banner?.subheading || "",
 
       image: getMediaId(page.banner?.image),
+      ...(page.pageKey === PAGE_KEYS.GALLERY && {
+        secondaryImage: getMediaId(page.banner?.secondaryImage),
+        caption: page.banner?.caption || "",
+      }),
       mobileImage: getMediaId(page.banner?.mobileImage),
       buttons: page.banner?.buttons ?? [],
 
