@@ -38,6 +38,11 @@ const seedPages = async () => {
               ...(page.pageKey === PAGE_KEYS.SERVICES && {
                 buttons: [{ label: "Request a Charter", href: "/request-charter", variant: "primary" }],
               }),
+              ...(page.pageKey === PAGE_KEYS.BLOGS && {
+                heading: "Beyond the Skies.\nDiscover a World of Possibilities.",
+                subheading: "Explore expert perspectives, aviation insights, travel inspiration and practical guidance to help you make informed decisions about your next aviation experience.",
+                buttons: [{ label: "Explore Our Latest Insights", href: "/blogs#featured-blogs", variant: "primary" }],
+              }),
               ...(page.pageKey === PAGE_KEYS.GALLERY && {
                 heading: "Extraordinary Journeys.\nCaptured in Every Frame.",
                 subheading: "Discover the world of Miaansh Aviation through a collection of aviation photographs, aircraft showcases, memorable journeys and unique aerial experiences.",

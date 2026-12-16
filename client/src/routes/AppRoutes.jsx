@@ -22,6 +22,7 @@ import NotFoundPage from
   "@/shared/components/feedback/NotFoundPage";
 
 const AboutPage = lazy(() => import("@/features/about/pages/AboutPage"));
+const BlogsPage = lazy(() => import("@/features/blogs/pages/BlogsPage"));
 const GalleryPage = lazy(() => import("@/features/gallery/pages/GalleryPage"));
 const ServicesPage = lazy(() => import("@/features/services/pages/ServicesPage"));
 
@@ -55,6 +56,7 @@ export default function AppRoutes() {
       <Route path={ROUTES.ABOUT} element={<Suspense fallback={<p role="status" className="p-6">Loading page…</p>}><AboutPage /></Suspense>} />
       <Route path={ROUTES.REQUEST_CHARTER} element={<Navigate to="/#charter-enquiry" replace />} />
       <Route path={ROUTES.SERVICES} element={<Suspense fallback={<p role="status" className="p-6">Loading services…</p>}><ServicesPage /></Suspense>} />
+      <Route path={ROUTES.BLOGS} element={<Suspense fallback={<p role="status" className="p-6">Loading blogs...</p>}><BlogsPage /></Suspense>} />
       <Route path={ROUTES.GALLERY} element={<Suspense fallback={<p role="status" className="p-6">Loading gallery...</p>}><GalleryPage /></Suspense>} />
       <Route path="/:slug" element={<Suspense fallback={<p role="status" className="p-6">Loading page…</p>}><CmsSlugPage /></Suspense>} />
 

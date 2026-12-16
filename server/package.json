@@ -11,6 +11,7 @@
     "seed:pages": "node src/seeds/pages.seed.js",
     "seed:sections": "node src/seeds/sections.seed.js",
     "seed:services": "node src/seeds/services.seed.js",
+    "seed:blog-categories": "node src/seeds/blogCategories.seed.js",
     "seed:gallery-categories": "node src/seeds/galleryCategories.seed.js",
     "seed:settings": "node src/seeds/settings.seed.js"
   },

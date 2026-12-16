@@ -1,3 +1,5 @@
+import mongoose from "mongoose";
+import { Media } from "../media/media.model.js";
 import { Blog } from "./blog.model.js";
 import { BlogCategory } from "./categories/category.model.js";
 import { BLOG_STATUS, BLOG_CATEGORY_STATUS } from "./blog.constants.js";
@@ -16,13 +18,9 @@ import { ApiError } from "../../common/utils/ApiError.js";
 const MEDIA_FIELDS = "url altText width height format";
 const CATEGORY_FIELDS = "name slug status";
 
-const PUBLIC_LIST_FIELDS = `
-  title slug excerpt featuredImage thumbnail category author tags
-  readingTime isFeatured order publishedAt
-`;
-
 const PUBLIC_DETAIL_FIELDS = `
-  ${PUBLIC_LIST_FIELDS} content contentImages seo updatedAt
+  title slug excerpt featuredImage thumbnail category author tags
+  readingTime isFeatured order publishedAt content contentImages seo updatedAt
 `;
 
 const populateBlog = (query, detailed = true) => {
@@ -131,19 +129,23 @@ const getSort = (sort, publicOnly = false) => {
   return options[sort] || options.newest;
 };
 
-const paginateBlogs = async (filter, query, publicOnly = false) => {
+const paginateBlogs = async (filter, query) => {
   const { page, limit, sort } = query;
-  const fields = publicOnly ? PUBLIC_LIST_FIELDS : "-content -contentImages";
+  const fields = "-content -contentImages";
 
   const [items, total] = await Promise.all([
     populateBlog(Blog.find(filter).select(fields), false)
-      .sort(getSort(sort, publicOnly))
+      .sort(getSort(sort))
       .skip((page - 1) * limit)
       .limit(limit)
       .lean(),
     Blog.countDocuments(filter),
   ]);
 
+  return paginatedResult(items, total, page, limit);
+};
+
+function paginatedResult(items, total, page, limit) {
   return {
     items,
     pagination: {
@@ -155,7 +157,7 @@ const paginateBlogs = async (filter, query, publicOnly = false) => {
       hasPreviousPage: page > 1,
     },
   };
-};
+}
 
 export const createBlog = async (data, adminId) => {
   const slug = resolveBlogSlug(data.title, data.slug);
@@ -311,7 +313,7 @@ const getActiveCategoryIds = async (slug = null) => {
   return categories.map((category) => category._id);
 };
 
-export const getPublicBlogs = async (query) => {
+export const getPublicBlogs = async (query, selectedIds) => {
   const { category, ...otherFilters } = query;
   const categoryIds = await getActiveCategoryIds(category);
 
@@ -321,7 +323,41 @@ export const getPublicBlogs = async (query) => {
     category: { $in: categoryIds },
   };
 
-  return paginateBlogs(filter, query, true);
+  if (selectedIds) filter._id = { $in: selectedIds.map((id) => new mongoose.Types.ObjectId(id)) };
+  const { page, limit, sort } = query;
+  // Exclude broken media before counting, so each page and its total agree.
+  const [result] = await Blog.aggregate([
+    { $match: filter },
+    { $sort: getSort(sort, true) },
+    { $project: {
+      title: 1, slug: 1, excerpt: 1, featuredImage: 1, thumbnail: 1,
+      category: 1, readingTime: 1, isFeatured: 1, order: 1, publishedAt: 1,
+    } },
+    { $lookup: {
+      from: Media.collection.name, localField: "featuredImage", foreignField: "_id",
+      as: "featuredImage", pipeline: [
+        { $match: { resourceType: "image", url: { $type: "string", $ne: "" } } },
+        { $project: { url: 1, altText: 1, width: 1, height: 1, format: 1 } },
+      ],
+    } },
+    { $unwind: "$featuredImage" },
+    { $facet: {
+      items: [{ $skip: (page - 1) * limit }, { $limit: limit }],
+      metadata: [{ $count: "total" }],
+    } },
+  ]);
+  const items = await Blog.populate(result.items, [
+    { path: "thumbnail", select: MEDIA_FIELDS, match: { resourceType: "image", url: { $ne: "" } } },
+    { path: "category", select: "name slug" },
+  ]);
+  return paginatedResult(items, result.metadata[0]?.total ?? 0, page, limit);
+};
+
+export const getRecommendedBlogs = async (ids = []) => {
+  if (!ids.length) return [];
+  const { items } = await getPublicBlogs({ page: 1, limit: ids.length, sort: "order" }, ids);
+  const byId = new Map(items.map((item) => [String(item._id), item]));
+  return ids.map((id) => byId.get(id)).filter(Boolean);
 };
 
 const applySeoFallback = (blog) => {

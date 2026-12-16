@@ -1,3 +1,5 @@
+import { Blog } from "../blogs/blog.model.js";
+import { getRecommendedBlogs } from "../blogs/blog.service.js";
 import { Section } from "./section.model.js";
 import { Page } from "../pages/page.model.js";
 import { Media } from "../media/media.model.js";
@@ -33,6 +35,10 @@ export const getSectionById = async (id) => {
     .populate("mediaRefs", "url altText width height format")
     .lean();
   if (!section) throw new ApiError(404, "Section not found");
+  if (section.sectionKey === "recommended-blogs") {
+    section.selectedArticles = await Blog.find({ _id: { $in: section.content.articleIds ?? [] } })
+      .select("title status").lean();
+  }
   return section;
 };
 
@@ -48,6 +54,10 @@ export const updateSection = async (id, data, adminId) => {
   if (data.content !== undefined) {
     const mergedContent = mergeSectionContent(existingSection.content, data.content);
     const validatedContent = validateSectionContent(existingSection.type, mergedContent);
+    const ids = validatedContent.articleIds;
+    if (ids?.length && await Blog.countDocuments({ _id: { $in: ids } }) !== ids.length) {
+      throw new ApiError(400, "Choose existing articles for recommendations");
+    }
     const mediaRefs = extractMediaRefs(validatedContent);
     await validateMediaReferences(mediaRefs);
     updateFields.content = validatedContent;
@@ -104,6 +114,15 @@ export const getVisibleSectionsByPageId = async (pageId) => {
     .select("url altText width height format")
     .lean();
   const mediaMap = new Map(media.map((item) => [item._id.toString(), item]));
+
+  for (const section of sections) {
+    if (section.type !== "blogs") continue;
+    const { articleIds, ...content } = section.content;
+    if (section.sectionKey === "recommended-blogs") {
+      content.articles = await getRecommendedBlogs(articleIds);
+    }
+    section.content = content;
+  }
 
   return sections.map((section) => ({
     _id: section._id,

@@ -2,7 +2,7 @@ import CTAButton from "./CTAButton";
 import OptimizedImage from "./OptimizedImage";
 import { Container } from "./common/Container";
 
-export default function HeroBanner({ banner, title, serviceLayout = false }) {
+export default function HeroBanner({ banner, title, serviceLayout = false, renderButton }) {
   const image = banner.image || banner.mobileImage;
   return (
     <section className={serviceLayout ? "py-3" : "pb-5"}>
@@ -16,7 +16,7 @@ export default function HeroBanner({ banner, title, serviceLayout = false }) {
           {banner.subheading && <p className={`mt-6 text-base leading-snug whitespace-pre-line lg:text-lg ${serviceLayout ? "max-w-[41rem]" : "max-w-[63rem]"}`}>{banner.subheading}</p>}
           {!!banner.buttons?.length && (
             <div className="mt-8 flex flex-wrap justify-center gap-3">
-              {banner.buttons.map((button, index) => (
+              {banner.buttons.map((button, index) => renderButton ? renderButton(button, index) : (
                 <CTAButton key={index} button={button} variant={serviceLayout && (!button.variant || button.variant === "primary") ? "white" : button.variant} />
               ))}
             </div>

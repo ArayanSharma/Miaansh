@@ -204,7 +204,45 @@ export const DEFAULT_SECTIONS = {
       ],
     } },
   ],
-  [P.BLOGS]: [{ sectionKey: "blogs-list", name: "Blogs Listing", type: T.BLOGS, content: { heading: "Latest Blogs", limit: 12 } }],
+  [P.BLOGS]: [
+    {
+      sectionKey: "featured-blogs", name: "Featured Articles", type: T.BLOGS,
+      content: {
+        heading: "Perspectives That Take You Further.",
+        description: "Discover our featured article exploring the possibilities, advantages and experiences of private aviation.",
+        featuredOnly: true, limit: 4,
+      },
+    },
+    {
+      sectionKey: "blogs-list", name: "Blogs Listing", type: T.BLOGS,
+      content: {
+        searchHeading: "Explore Aviation, Your Way.",
+        searchDescription: "Discover articles and insights based on your interests.",
+        heading: "Stories, Insights and Inspiration for Every Journey.",
+        description: "Stay informed with practical aviation guidance, industry perspectives and inspiring travel experiences.",
+        limit: 6,
+      },
+    },
+    {
+      sectionKey: "recommended-blogs", name: "Recommended Articles", type: T.BLOGS,
+      content: {
+        heading: "Insights Worth Exploring.",
+        description: "Discover useful articles covering frequently asked questions and important aviation considerations.",
+        articleIds: [], limit: 4,
+      },
+    },
+    {
+      sectionKey: "cta", name: "Call to Action", type: T.CTA,
+      content: {
+        heading: "Inspired by the Possibilities? Let's Plan Your Next Journey.",
+        description: "Whether you are exploring private travel, planning a special occasion or considering specialised aviation services, our team can help you discover suitable aviation solutions.",
+        buttons: [
+          { label: "Request a Helicopter Charter", href: "/request-charter", variant: "primary" },
+          { label: "Contact Our Team", href: "/contact-us", variant: "outline" },
+        ],
+      },
+    },
+  ],
   [P.CONTACT]: [
     { sectionKey: "introduction", name: "Contact Introduction", type: T.ABOUT, content: { heading: "Get in Touch" } },
     { sectionKey: "enquiry", name: "Contact Enquiry Form", type: T.ENQUIRY, content: { heading: "Contact Us", submitButtonText: "Send Message" } },

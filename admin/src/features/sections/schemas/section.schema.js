@@ -118,6 +118,11 @@ export const testimonialsSchema = z.object({
 });
 
 export const blogsSchema = z.object({
+  searchHeading: headingSchema.optional(),
+  searchDescription: descriptionSchema.optional(),
+  articleIds: z.array(objectIdSchema).max(4).refine(
+    (ids) => new Set(ids).size === ids.length, "Choose each article only once"
+  ).optional(),
   ...baseContentFields,
 
   limit: z.coerce.number().int().min(1).max(30).default(3),

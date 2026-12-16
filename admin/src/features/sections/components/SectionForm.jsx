@@ -75,6 +75,8 @@ function DynamicSectionForm({
         className="space-y-6"
       >
         <Editor
+          sectionKey={section.sectionKey}
+          selectedArticles={section.selectedArticles}
           sectionType={section.type}
           disabled={isSubmitting}
         />
