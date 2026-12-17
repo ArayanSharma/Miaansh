@@ -1,7 +1,7 @@
 import { ApiError } from "../../common/utils/ApiError.js";
 import { Page } from "../pages/page.model.js";
 import { Section } from "../sections/section.model.js";
-import { escapeCsvValue } from "../enquiries/enquiry.utils.js";
+import { escapeCsvValue, escapeRegex } from "../enquiries/enquiry.utils.js";
 import { Newsletter } from "./newsletter.model.js";
 
 export async function subscribe({ email, source, website }) {
@@ -27,7 +27,7 @@ export async function subscribe({ email, source, website }) {
 function filterBy({ search, status }) {
   const filter = {};
   if (status) filter.status = status;
-  if (search) filter.email = { $regex: RegExp.escape(search.toLowerCase()) };
+  if (search) filter.email = { $regex: escapeRegex(search.toLowerCase()) };
   return filter;
 }
 

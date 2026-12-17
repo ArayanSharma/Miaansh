@@ -50,3 +50,15 @@ test("public sign-up throttles requests and subscriber records require authentic
     assert.equal(response.status, i === 5 ? 429 : 400);
   }
 });
+
+test("subscriber search treats email punctuation as literal text", async t => {
+  const { Newsletter } = await import("../src/modules/newsletters/newsletter.model.js");
+  const { exportCsv } = await import("../src/modules/newsletters/newsletter.service.js");
+  t.mock.method(Newsletter, "find", filter => {
+    const pattern = new RegExp(filter.email.$regex);
+    assert.ok(pattern.test("pilot+test@example.org"));
+    assert.equal(pattern.test("pilottest@exampleXorg"), false);
+    return { select: () => ({ sort: () => ({ limit: () => ({ lean: async () => [] }) }) }) };
+  });
+  await exportCsv({ search: "PILOT+test@example.org" });
+});
