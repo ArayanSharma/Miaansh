@@ -4,6 +4,7 @@ import {
   Routes,
   Route,
   useParams,
+  useLocation,
 } from "react-router-dom";
 
 import { ROUTES } from
@@ -21,6 +22,7 @@ import DesignPreviewPage from
 import NotFoundPage from
   "@/shared/components/feedback/NotFoundPage";
 
+const LegalPage = lazy(() => import("@/features/settings/pages/LegalPage"));
 const AboutPage = lazy(() => import("@/features/about/pages/AboutPage"));
 const ContactPage = lazy(() => import("@/features/contact/pages/ContactPage"));
 const BlogDetailsPage = lazy(() => import("@/features/blogs/pages/BlogDetailsPage"));
@@ -28,6 +30,11 @@ const BlogsPage = lazy(() => import("@/features/blogs/pages/BlogsPage"));
 const GalleryPage = lazy(() => import("@/features/gallery/pages/GalleryPage"));
 const ServiceDetailsPage = lazy(() => import("@/features/services/pages/ServiceDetailsPage"));
 const ServicesPage = lazy(() => import("@/features/services/pages/ServicesPage"));
+
+function CharterRedirect() {
+  const { search } = useLocation();
+  return <Navigate to={{ pathname: "/", search, hash: "#charter-enquiry" }} replace />;
+}
 
 function CmsSlugPage() {
   const { slug } = useParams();
@@ -57,13 +64,15 @@ export default function AppRoutes() {
       />
 
       <Route path={ROUTES.ABOUT} element={<Suspense fallback={<p role="status" className="p-6">Loading page…</p>}><AboutPage /></Suspense>} />
-      <Route path={ROUTES.REQUEST_CHARTER} element={<Navigate to="/#charter-enquiry" replace />} />
+      <Route path={ROUTES.REQUEST_CHARTER} element={<CharterRedirect />} />
       <Route path={ROUTES.SERVICE_DETAILS} element={<Suspense fallback={<p role="status" className="p-6">Loading service...</p>}><ServiceDetailsPage /></Suspense>} />
       <Route path={ROUTES.SERVICES} element={<Suspense fallback={<p role="status" className="p-6">Loading services…</p>}><ServicesPage /></Suspense>} />
       <Route path={ROUTES.CONTACT} element={<Suspense fallback={<p role="status" className="p-6">Loading contact details...</p>}><ContactPage /></Suspense>} />
       <Route path={ROUTES.BLOG_DETAILS} element={<Suspense fallback={<p role="status" className="p-6">Loading article?</p>}><BlogDetailsPage /></Suspense>} />
       <Route path={ROUTES.BLOGS} element={<Suspense fallback={<p role="status" className="p-6">Loading blogs...</p>}><BlogsPage /></Suspense>} />
       <Route path={ROUTES.GALLERY} element={<Suspense fallback={<p role="status" className="p-6">Loading gallery...</p>}><GalleryPage /></Suspense>} />
+      <Route path={ROUTES.PRIVACY_POLICY} element={<Suspense fallback={<p role="status">Loading…</p>}><LegalPage privacy /></Suspense>} />
+      <Route path={ROUTES.TERMS_AND_CONDITIONS} element={<Suspense fallback={<p role="status">Loading…</p>}><LegalPage /></Suspense>} />
       <Route path="/:slug" element={<Suspense fallback={<p role="status" className="p-6">Loading page…</p>}><CmsSlugPage /></Suspense>} />
 
       {import.meta.env.DEV && (

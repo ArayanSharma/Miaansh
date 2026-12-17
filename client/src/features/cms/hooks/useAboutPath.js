@@ -6,8 +6,8 @@ const defaultPaths = { about: ROUTES.ABOUT, services: ROUTES.SERVICES, gallery: 
 export const PagePathsContext = createContext({ paths: defaultPaths, loading: false });
 
 export function usePublicPagePath(pageKey) {
-  const { paths, loading, galleryVisible } = useContext(PagePathsContext);
-  return { path: paths[pageKey] || defaultPaths[pageKey], visible: pageKey !== "gallery" || galleryVisible !== false, loading };
+  const { paths, loading, links } = useContext(PagePathsContext);
+  return { path: paths[pageKey] || defaultPaths[pageKey], visible: !links || links.some((page) => page.pageKey === pageKey), loading };
 }
 
 export const useAboutPath = () => usePublicPagePath("about");

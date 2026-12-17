@@ -1,5 +1,5 @@
 import { Page } from "./page.model.js";
-import { PAGE_STATUS, PAGE_KEYS } from "./page.constants.js";
+import { DEFAULT_PAGES, PAGE_STATUS, PAGE_KEYS } from "./page.constants.js";
 import { ApiError } from "../../common/utils/ApiError.js";
 import { validateMediaReferences } from "../media/media.reference.js";
 import { getVisibleSectionsByPageId } from "../sections/section.service.js";
@@ -63,12 +63,17 @@ export const updatePage = async (id, data, adminId) => {
   if (!existingPage) throw new ApiError(404, "Page not found");
 
   if (data.slug !== undefined) {
-    if (data.slug === "navigation") {
+    if (["navigation", "privacy-policy", "terms-and-conditions", "design-preview"].includes(data.slug)) {
       throw new ApiError(400, "This slug is reserved");
     }
 
-    if (existingPage.pageKey === PAGE_KEYS.HOME && data.slug !== "home") {
-      throw new ApiError(400, "Homepage slug cannot be changed");
+    const fixed = [PAGE_KEYS.HOME, PAGE_KEYS.BLOGS, PAGE_KEYS.CONTACT, PAGE_KEYS.REQUEST_CHARTER];
+    const route = DEFAULT_PAGES.find(page => page.pageKey === existingPage.pageKey);
+    if (fixed.includes(existingPage.pageKey) && data.slug !== route.slug) {
+      throw new ApiError(400, "This page uses a fixed public route");
+    }
+    if (DEFAULT_PAGES.some(page => page.slug === data.slug && page.pageKey !== existingPage.pageKey)) {
+      throw new ApiError(400, "This route belongs to another page");
     }
 
     const duplicatePage = await Page.findOne({ slug: data.slug, _id: { $ne: id } });
@@ -153,12 +158,12 @@ export const getPublishedPage = async (slug) => {
   return { ...page, sections };
 };
 
-export const getNavigationPages = async () => {
+export const getNavigationPages = async (includeHidden = false) => {
   const pages = await Page.find({
     status: PAGE_STATUS.PUBLISHED,
-    showInNavigation: true,
+    ...(!includeHidden && { showInNavigation: true }),
   })
-    .select("pageKey title slug order")
+    .select("pageKey title slug order showInNavigation")
     .sort({ order: 1, _id: 1 })
     .lean();
 

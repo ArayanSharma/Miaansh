@@ -6,15 +6,16 @@ import EmptyState from "@/shared/components/EmptyState";
 import CTAButton from "@/shared/components/CTAButton";
 import { CarouselControls, CarouselProgress } from "@/shared/components/CarouselControls";
 import { useSiteCarousel } from "@/shared/hooks/useSiteCarousel";
-import { useServices } from "@/features/services/hooks/useServices";
+import { useDirectory } from "@/features/services/hooks/useServices";
 import ServiceCard from "@/features/services/components/ServiceCard";
 
 const CAROUSEL_OPTIONS = { align: "start", containScroll: "trimSnaps", duration: 24 };
 
 export default function ServicesSection({ content }) {
-  const { data, loading, error } = useServices(content);
+  const { data, loading, error, retry } = useDirectory();
   const { attachViewport, onKeyDown, ...carousel } = useSiteCarousel(CAROUSEL_OPTIONS);
-  const services = data?.items ?? [];
+  const available = content.featuredOnly ? data?.filter((item) => item.isFeatured) : data;
+  const services = available?.slice(0, content.limit ?? 6) ?? [];
 
   return (
     <section className="services-carousel overflow-x-clip bg-home-cyan py-10 lg:py-7" aria-label="Aviation services carousel" onKeyDown={onKeyDown}>
@@ -24,7 +25,7 @@ export default function ServicesSection({ content }) {
           <CarouselControls carousel={carousel} label="services" />
         </div>
         {loading && <Loader>Loading services…</Loader>}
-        {error && <ErrorState>Services are temporarily unavailable.</ErrorState>}
+        {error && <ErrorState onRetry={retry}>Services are temporarily unavailable.</ErrorState>}
         {data && !services.length && <EmptyState>No services are currently available.</EmptyState>}
 
         <div>

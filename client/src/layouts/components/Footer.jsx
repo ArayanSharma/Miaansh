@@ -2,24 +2,9 @@ import { Link } from "react-router-dom";
 import { Camera, Mail, MapPin, Phone, SquarePlay } from "lucide-react";
 
 import { ROUTES, getServicePath } from "@/shared/constants/routes.constants";
+import { useDirectory } from "@/features/services/hooks/useServices";
 import SiteLogo from "./SiteLogo";
 import { usePrimaryLinks } from "./siteNavigation";
-
-const CHARTER_SERVICES = [
-  ["Helicopter Charter Services", "helicopter-charter-services"],
-  ["Wedding Helicopter Service", "wedding-helicopter-service"],
-  ["Helicopter for Elections", "helicopter-for-elections"],
-  ["Private Charters", "private-charters"],
-  ["Corporate & Wedding Charters", "corporate-wedding-charters"],
-  ["Big Aircraft Charters", "big-aircraft-charters"],
-];
-
-const SPECIALISED_SERVICES = [
-  ["VVIP Charters", "vvip-charters"],
-  ["Helicopter Flower Dropping", "helicopter-flower-dropping"],
-  ["Helicopter Joy Rides", "helicopter-joy-rides"],
-  ["Helicopter and Aircraft for Aerial Surveys", "helicopter-and-aircraft-for-aerial-surveys"],
-];
 
 const FOOTER_LINK_CLASS = "rounded-sm transition-colors hover:text-white hover:underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white motion-reduce:transition-none";
 
@@ -90,6 +75,9 @@ function SocialLinks({ links }) {
 
 export default function Footer({ logoSrc, contact = {}, socialLinks = {}, disclaimerHref, settings }) {
   const quickLinks = usePrimaryLinks();
+  const { data = [], error, retry } = useDirectory();
+  const services = data.map(({ title, slug }) => ({ label: title, to: getServicePath(slug) }));
+  const middle = Math.ceil(services.length / 2);
   return (
     <footer className="bg-[#03495d] text-[15px] leading-[21px] text-[#b6d2db]">
       <div className="mx-auto w-[calc(100%-2.5rem)] max-w-[1280px] pt-10 pb-8 md:w-[calc(100%-4rem)] lg:w-[calc(100%-6rem)] xl:pt-[62px] xl:pb-[51px]">
@@ -101,8 +89,9 @@ export default function Footer({ logoSrc, contact = {}, socialLinks = {}, discla
             </p>
           </div>
           <FooterNavigation title="Quick Links" links={quickLinks} />
-          <FooterNavigation title="Charter Services" links={CHARTER_SERVICES.map(([label, slug]) => ({ label, to: getServicePath(slug) }))} />
-          <FooterNavigation title="Specialised Services" links={SPECIALISED_SERVICES.map(([label, slug]) => ({ label, to: getServicePath(slug) }))} />
+          {error && <button type="button" onClick={retry} className="self-start text-left underline">Retry loading services</button>}
+          {services.length > 0 && <FooterNavigation title="Services" links={services.slice(0, middle)} />}
+          {services.length > 1 && <FooterNavigation title="More Services" links={services.slice(middle)} />}
           <div>
             {settings?.showContactInfo !== false && <>
               <FooterHeading>Contact Us</FooterHeading>

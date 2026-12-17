@@ -19,7 +19,7 @@ export function PageGeneralFields({ page, disabled }) {
     formState: { errors },
   } = useFormContext();
 
-  const isHome = page.pageKey === PAGE_KEYS.HOME;
+  const fixedSlug = ![PAGE_KEYS.ABOUT, PAGE_KEYS.SERVICES, PAGE_KEYS.GALLERY].includes(page.pageKey);
 
   return (
     <div className="space-y-5">
@@ -41,15 +41,15 @@ export function PageGeneralFields({ page, disabled }) {
         htmlFor="page-slug"
         required
         description={
-          isHome
-            ? "Home page slug cannot be changed."
+          fixedSlug
+            ? "This page uses a fixed public route."
             : "Changing the slug changes the public page URL."
         }
         error={errors.slug?.message}
       >
         <Input
           id="page-slug"
-          readOnly={isHome}
+          readOnly={fixedSlug}
           disabled={disabled}
           {...register("slug")}
         />

@@ -57,7 +57,7 @@ function NewsletterForm({ content, source }) {
         <input type="checkbox" required aria-invalid={!!errors.consentAccepted} {...register("consentAccepted")} className="mt-0.5 size-4 shrink-0 accent-home-medium" />
         I agree to receive aviation updates by email.
       </label>
-      <p className="text-sm text-slate-300">{content.privacyText} <Link className="underline" to="/contact-us">Contact Us</Link></p>
+      <p className="text-sm text-slate-300">{content.privacyText} <Link className="underline" to="/privacy-policy">Privacy Policy</Link> · <Link className="underline" to="/contact-us">Contact Us</Link></p>
       {(errors.email || errors.consentAccepted || errors.root) && (
         <p role="alert" className="text-sm text-rose-200">{errors.email?.message || errors.consentAccepted?.message || errors.root?.message}</p>
       )}

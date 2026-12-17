@@ -1,19 +1,19 @@
-﻿import { ROUTES } from "@/shared/constants/routes.constants";
+import { useContext } from "react";
+import { PagePathsContext } from "@/features/cms/hooks/useAboutPath";
 
-import { usePublicPagePath } from "@/features/cms/hooks/useAboutPath";
-
-export const PRIMARY_LINKS = [
-  { label: "Home", to: ROUTES.HOME },
-  { label: "About Us", to: ROUTES.ABOUT },
-  { label: "Our Services", to: ROUTES.SERVICES },
-  { label: "Gallery", to: ROUTES.GALLERY },
-  { label: "Blogs", to: ROUTES.BLOGS },
-  { label: "Contact Us", to: ROUTES.CONTACT },
-];
+const labels = {
+  home: "Home",
+  about: "About Us",
+  services: "Our Services",
+  gallery: "Gallery",
+  blogs: "Blogs",
+  contact: "Contact Us",
+};
 
 export function usePrimaryLinks() {
-  const { path, visible } = usePublicPagePath("gallery");
-  return PRIMARY_LINKS
-    .filter((link) => visible || link.to !== ROUTES.GALLERY)
-    .map((link) => link.to === ROUTES.GALLERY ? { ...link, to: path } : link);
+  const { links } = useContext(PagePathsContext);
+  return (links ?? []).map(({ pageKey, title, path }) => ({
+    label: labels[pageKey] || title,
+    to: path,
+  }));
 }

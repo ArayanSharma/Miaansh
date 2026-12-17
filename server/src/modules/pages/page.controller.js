@@ -36,6 +36,6 @@ export const getPublicPage = asyncHandler(async (req, res) => {
 });
 
 export const getNavigation = asyncHandler(async (req, res) => {
-  const pages = await pageService.getNavigationPages();
+  const pages = await pageService.getNavigationPages(req.query.includeHidden === "true");
   return res.status(200).json(new ApiResponse(200, pages, "Navigation fetched successfully"));
 });

@@ -63,7 +63,7 @@ export const pageSchema = z.object({
       "Use lowercase letters, numbers and hyphens"
     )
     .refine(
-      (value) => value !== "navigation",
+      (value) => !["navigation", "privacy-policy", "terms-and-conditions", "design-preview"].includes(value),
       "This slug is reserved"
     ),
 

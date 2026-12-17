@@ -1,5 +1,5 @@
-import { useState } from "react";
-import { DirectoryContext, useServices } from "@/features/services/hooks/useServices";
+import { getServiceOptions } from "@/features/services/api/serviceApi";
+import { DirectoryContext } from "@/features/services/hooks/useServices";
 import { useSettings } from "@/features/settings/hooks/useSettings";
 import { getNavigation } from "@/features/cms/api/pageApi";
 import { PagePathsContext } from "@/features/cms/hooks/useAboutPath";
@@ -9,8 +9,7 @@ import Header from "./components/Header";
 import Footer from "./components/Footer";
 
 export default function MainLayout({ children }) {
-  const [enabled, activate] = useState(false);
-  const resource = useServices({ all: true, enabled });
+  const resource = usePublicResource(getServiceOptions);
   const settings = useSettings();
 
   const navigation = usePublicResource(getNavigation);
@@ -19,24 +18,24 @@ export default function MainLayout({ children }) {
     if (Object.hasOwn(paths, entry.pageKey) && entry.path) paths[entry.pageKey] = entry.path;
   }
 
-  const galleryVisible = !navigation.data || navigation.data.some((entry) => entry.pageKey === "gallery");
+  const links = navigation.data?.filter((page) => page.showInNavigation !== false);
 
   return (
-    <PagePathsContext.Provider value={{ paths, galleryVisible, loading: navigation.loading }}>
-      <DirectoryContext.Provider value={{ activate, resource }}>
+    <PagePathsContext.Provider value={{ paths, links, loading: navigation.loading, error: navigation.error, retry: navigation.retry }}>
+      <DirectoryContext.Provider value={resource}>
         <Header logoSrc={settings?.branding?.logo?.url} settings={settings?.header} />
         {children}
+        <Footer
+          logoSrc={settings?.branding?.footerLogo?.url}
+          socialLinks={settings?.social}
+          settings={settings?.footer}
+          contact={{
+            mapUrl: settings?.office?.mapUrl,
+            phone: settings?.contact?.phones?.[0]?.number,
+            email: settings?.contact?.emails?.[0]?.email,
+          }}
+        />
       </DirectoryContext.Provider>
-      <Footer
-        logoSrc={settings?.branding?.footerLogo?.url}
-        socialLinks={settings?.social}
-        settings={settings?.footer}
-        contact={{
-          mapUrl: settings?.office?.mapUrl,
-          phone: settings?.contact?.phones?.[0]?.number,
-          email: settings?.contact?.emails?.[0]?.email,
-        }}
-      />
     </PagePathsContext.Provider>
   );
 }

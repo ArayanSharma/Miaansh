@@ -28,7 +28,7 @@ export default function ServicesMenu({ mobile = false, to, label, linkClass }) {
   const timer = useRef(null);
   const id = useId();
   const detail = useMatch(ROUTES.SERVICE_DETAILS);
-  const { data, error, retry } = useDirectory(open);
+  const { data, error, retry } = useDirectory();
   const active = data?.find((item) => item._id === selected) || data?.[0];
 
   function change(next) {
