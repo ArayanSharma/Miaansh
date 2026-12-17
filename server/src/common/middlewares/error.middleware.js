@@ -7,6 +7,13 @@ export const errorHandler = (err, req, res, next) => {
   let message = err.message || "Internal server error";
   let errors = err.errors || [];
 
+  // Parser messages can contain fragments of the submitted credentials or form.
+  if (err.type === "entity.parse.failed") {
+    statusCode = 400;
+    message = "Invalid request body";
+    errors = [];
+  }
+
   if (err.name === "MulterError") {
     statusCode = 400;
 
@@ -63,6 +70,6 @@ export const errorHandler = (err, req, res, next) => {
     statusCode,
     message: isProduction && statusCode >= 500 ? "Internal server error" : message,
     errors: isProduction && statusCode >= 500 ? [] : errors,
-    ...(env.NODE_ENV === "development" && { stack: err.stack }),
+    ...(env.NODE_ENV === "development" && err.type !== "entity.parse.failed" && { stack: err.stack }),
   });
 };

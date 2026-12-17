@@ -93,10 +93,11 @@ test("both configured origins can read API responses and only the admin origin c
 });
 
 test("admin modules require authentication and health reports a disconnected database", async () => {
-  const modules = ["media", "pages", "banners", "services", "gallery", "blogs", "testimonials", "faqs", "enquiries", "contacts", "settings"];
+  const modules = ["media", "pages", "banners", "services", "gallery", "blogs", "testimonials", "faqs", "enquiries", "contacts", "settings", "newsletters"];
   for (const feature of modules) {
     const response = await request("/admin/" + feature);
     assert.equal(response.status, 401, feature);
+    assert.equal(response.headers.get("cache-control"), "no-store", feature);
     assert.equal((await response.json()).message, "Authentication required", feature);
   }
 
@@ -180,6 +181,7 @@ test("login, refresh rotation, logout and password change use the single-admin s
 
   const signIn = (password) => request("/auth/login", { method: "POST", body: { email, password } });
   const login = await signIn(currentPassword);
+  assert.equal(login.headers.get("cache-control"), "no-store");
   assert.equal(login.status, 200);
   assert.equal((await login.json()).data.password, undefined);
   const loginCookies = login.headers.getSetCookie();
@@ -397,4 +399,17 @@ test("the website no-index setting suppresses all three sitemap feeds", async t 
     assert.match(response.headers.get("content-type"), /application\/xml/);
     assert.match(await response.text(), /<urlset [^>]+><\/urlset>/);
   }
+});
+
+test("malformed JSON responses omit submitted values", async () => {
+  const response = await fetch(baseUrl + "/auth/login", {
+    method: "POST",
+    headers: { Origin: adminOrigin, "Content-Type": "application/json" },
+    body: '{"password":private-fixture}',
+  });
+  assert.equal(response.status, 400);
+  assert.equal(response.headers.get("cache-control"), "no-store");
+  assert.deepEqual(await response.json(), {
+    success: false, statusCode: 400, message: "Invalid request body", errors: [],
+  });
 });
