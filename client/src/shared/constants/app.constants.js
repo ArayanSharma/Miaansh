@@ -9,7 +9,7 @@ export const APP_CONFIG = Object.freeze({
 
   SITE_URL:
     import.meta.env.VITE_SITE_URL ||
-    "http://localhost:5173",
+    window.location.origin,
 
   API_TIMEOUT: 30000,
 

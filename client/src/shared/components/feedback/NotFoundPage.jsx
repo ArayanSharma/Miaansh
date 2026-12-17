@@ -1,3 +1,4 @@
+import SEO from "@/shared/components/SEO";
 import { Link } from "react-router-dom";
 
 import {
@@ -14,6 +15,7 @@ export default function NotFoundPage() {
   return (
     <main className="flex min-h-[70vh] items-center justify-center px-6 py-16">
 
+      <SEO page={{ title: "Page Not Found", seo: { noIndex: true } }} canonicalPath={window.location.pathname} />
       <div className="max-w-lg space-y-5 text-center">
 
         <Plane

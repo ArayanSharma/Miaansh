@@ -1,3 +1,4 @@
+import { sitemapEntries, sitemapXml } from "../../common/utils/sitemap.js";
 import { webOrigins } from "../../config/env.js";
 import * as service from "./blog.service.js";
 import { ApiResponse } from "../../common/utils/ApiResponse.js";
@@ -57,14 +58,6 @@ export const getRelated = asyncHandler(async (req, res) => {
 });
 
 export const sitemap = asyncHandler(async (req, res) => {
-  const posts = await service.getIndexableBlogs();
-  const entries = posts.map(({ slug, updatedAt }) => {
-    const loc = new URL("/blogs/" + encodeURIComponent(slug), webOrigins.client);
-    const modified = updatedAt ? "<lastmod>" + updatedAt.toISOString() + "</lastmod>" : "";
-    return "<url><loc>" + loc.href + "</loc>" + modified + "</url>";
-  });
-  res.type("application/xml").send(
-    '<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' +
-    entries.join("") + "</urlset>"
-  );
+  const entries = sitemapEntries(await service.getIndexableBlogs(), "/blogs/");
+  res.type("application/xml").send(sitemapXml(entries, webOrigins.client));
 });

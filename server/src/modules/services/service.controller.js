@@ -1,3 +1,4 @@
+import { sitemapEntries, sitemapXml } from "../../common/utils/sitemap.js";
 import { webOrigins } from "../../config/env.js";
 import * as serviceService from "./service.service.js";
 
@@ -91,14 +92,6 @@ export const getPublicBySlug = asyncHandler(async (req, res) => {
 });
 
 export const sitemap = asyncHandler(async (req, res) => {
-  const services = await serviceService.getIndexableServices();
-  const entries = services.map(({ slug, updatedAt }) => {
-    const loc = new URL("/services/" + encodeURIComponent(slug), webOrigins.client);
-    const modified = updatedAt ? "<lastmod>" + updatedAt.toISOString() + "</lastmod>" : "";
-    return "<url><loc>" + loc.href + "</loc>" + modified + "</url>";
-  });
-  res.type("application/xml").send(
-    '<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' +
-    entries.join("") + "</urlset>"
-  );
+  const entries = sitemapEntries(await serviceService.getIndexableServices(), "/services/");
+  res.type("application/xml").send(sitemapXml(entries, webOrigins.client));
 });

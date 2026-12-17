@@ -8,7 +8,9 @@ export default function SEO({ page, canonicalPath, article = false }) {
   useEffect(() => {
     const seo = page.seo ?? {};
     const title = seo.metaTitle || `${page.title} | ${APP_CONFIG.NAME}`;
-    const description = seo.metaDescription || page.description || page.banner?.subheading;
+    const description = (seo.metaDescription || page.description || page.banner?.subheading || page.excerpt || "")
+      .replace(/\s+/g, " ").trim().slice(0, 170);
+    const image = seo.ogImage?.url || page.banner?.image?.url || page.thumbnail?.url || fallbackImage;
     const canonical = new URL(canonicalPath ?? (page.pageKey === "home" ? "/" : `/${encodeURIComponent(page.slug)}`), APP_CONFIG.SITE_URL).href;
     const previousTitle = document.title;
     document.title = title;
@@ -21,10 +23,13 @@ export default function SEO({ page, canonicalPath, article = false }) {
       ["property", "og:title", seo.ogTitle || title],
       ["property", "og:description", seo.ogDescription || description],
       ["property", "og:url", canonical],
-      ["property", "og:image", seo.ogImage?.url || page.banner?.image?.url || fallbackImage],
+      ["property", "og:image", image],
+      ["name", "twitter:card", image ? "summary_large_image" : "summary"],
+      ["name", "twitter:title", seo.ogTitle || title],
+      ["name", "twitter:description", seo.ogDescription || description],
+      ["name", "twitter:image", image],
     ];
     if (article) entries.push(
-      ["name", "twitter:card", "summary_large_image"],
       ["name", "author", page.author?.name],
       ["property", "article:published_time", page.publishedAt],
       ["property", "article:modified_time", page.updatedAt],
