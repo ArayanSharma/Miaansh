@@ -5,6 +5,8 @@ import { MEDIA_CONFIG } from "../constants/media.constants";
 const BASE_URL = "/admin/media";
 
 export const mediaApi = {
+  archive: (id) => axiosInstance.delete(`${BASE_URL}/${id}`),
+
   getAll: async (params = {}, signal) => {
     const response = await axiosInstance.get(BASE_URL, {
       params,

@@ -6,6 +6,7 @@ const mediaSchema = new mongoose.Schema(
     title: { type: String, trim: true, maxlength: 200, default: "" },
     altText: { type: String, trim: true, maxlength: 300, default: "" },
     originalName: { type: String, required: true, trim: true },
+    archivedAt: { type: Date, default: null },
     publicId: { type: String, required: true, unique: true },
     url: { type: String, required: true },
     resourceType: {

@@ -53,6 +53,6 @@ export const replace = asyncHandler(async (req, res) => {
 export const remove = asyncHandler(async (req, res) => {
   await mediaService.deleteMedia(req.validated.params.id);
   return res.status(200).json(
-    new ApiResponse(200, null, "Media deleted successfully")
+    new ApiResponse(200, null, "Image archived")
   );
 });

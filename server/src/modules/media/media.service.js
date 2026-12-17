@@ -82,7 +82,7 @@ export const uploadMultipleMedia = async (files, data, adminId) => {
 };
 
 export const getAllMedia = async ({ page, limit, search, folder, sort }) => {
-  const filter = {};
+  const filter = { archivedAt: null };
 
   if (folder) filter.folder = folder;
 
@@ -127,14 +127,14 @@ export const getAllMedia = async ({ page, limit, search, folder, sort }) => {
 };
 
 export const getMediaById = async (id) => {
-  const media = await Media.findById(id);
+  const media = await Media.findOne({ _id: id, archivedAt: null });
   if (!media) throw new ApiError(404, "Media not found");
   return media;
 };
 
 export const updateMedia = async (id, data) => {
-  const media = await Media.findByIdAndUpdate(
-    id,
+  const media = await Media.findOneAndUpdate(
+    { _id: id, archivedAt: null },
     { $set: data },
     { new: true, runValidators: true }
   );
@@ -156,7 +156,7 @@ export const replaceMedia = async (id, file) => {
 
   try {
     updatedMedia = await Media.findOneAndUpdate(
-      { _id: id, publicId: oldPublicId },
+      { _id: id, publicId: oldPublicId, archivedAt: null },
       {
         $set: {
           originalName: file.originalname,
@@ -184,11 +184,36 @@ export const replaceMedia = async (id, file) => {
   return updatedMedia;
 };
 
-export const deleteMedia = async (id) => {
-  await getMediaById(id);
+// Check draft content as well. Structured CMS blocks store their IDs in mediaRefs.
+const references = {
+  Admin: ["avatar"],
+  Banner: ["desktopImage", "mobileImage", "foregroundImage"],
+  Page: ["banner.image", "banner.secondaryImage", "banner.mobileImage", "seo.ogImage"],
+  Section: ["mediaRefs"],
+  Settings: ["mediaRefs", "branding.logo", "branding.footerLogo", "branding.favicon", "seo.ogImage"],
+  Service: ["mediaRefs", "thumbnail", "banner.image", "banner.mobileImage", "overview.image",
+    "overview.secondaryImage", "highlights.items.image", "benefits.items.image", "options.items.image",
+    "applications.items.image", "process.items.image", "cta.mobileImage", "cta.backgroundImage", "gallery.images", "seo.ogImage"],
+  Blog: ["featuredImage", "thumbnail", "contentImages", "author.avatar", "seo.ogImage"],
+  BlogCategory: ["coverImage"],
+  Gallery: ["image"],
+  GalleryCategory: ["coverImage"],
+  Testimonial: ["avatar", "coverImage"],
+};
 
-  throw new ApiError(
-    409,
-    "Media deletion is disabled until reference checks are implemented"
+export const deleteMedia = async (id) => {
+  const media = await getMediaById(id);
+  const matches = await Promise.all(Object.entries(references).map(([model, fields]) =>
+    Media.db.model(model).exists({ $or: fields.map(field => ({ [field]: media._id })) })
+  ));
+  if (matches.some(Boolean)) {
+    throw new ApiError(409, "Remove this image from all content, including drafts, before archiving it.");
+  }
+
+  // Preserve the Cloudinary asset and ID, including for any concurrent readers.
+  const result = await Media.updateOne(
+    { _id: id, archivedAt: null, updatedAt: media.updatedAt },
+    { $set: { archivedAt: new Date() } }
   );
+  if (!result.modifiedCount) throw new ApiError(409, "Image changed. Refresh the library and try again.");
 };

@@ -32,6 +32,7 @@ export function MediaEditDialog({
 }) {
   const [error, setError] = useState("");
 
+  const [archiving, setArchiving] = useState(false);
   const notification = useNotification();
 
   const {
@@ -47,7 +48,22 @@ export function MediaEditDialog({
     },
   });
 
+  const archive = async () => {
+    if (!window.confirm("Archive this unused image? The stored file will be retained.")) return;
+    setArchiving(true);
+    try {
+      await mediaApi.archive(item._id);
+      notification.success("Image archived");
+      onClose();
+      onSuccess?.();
+    } catch (error) {
+      setError(getErrorMessage(error));
+      setArchiving(false);
+    }
+  };
+
   const onSubmit = async (data) => {
+    if (archiving) return;
     setError("");
 
     try {
@@ -66,7 +82,7 @@ export function MediaEditDialog({
     <Dialog
       open
       onOpenChange={(value) => {
-        if (!value && !isSubmitting) onClose();
+        if (!value && !isSubmitting && !archiving) onClose();
       }}
     >
       <DialogContent>
@@ -95,7 +111,7 @@ export function MediaEditDialog({
           >
             <Input
               id="edit-title"
-              disabled={isSubmitting}
+              disabled={isSubmitting || archiving}
               {...register("title")}
             />
           </FormField>
@@ -107,7 +123,7 @@ export function MediaEditDialog({
           >
             <Input
               id="edit-alt"
-              disabled={isSubmitting}
+              disabled={isSubmitting || archiving}
               {...register("altText")}
             />
           </FormField>
@@ -119,16 +135,19 @@ export function MediaEditDialog({
           )}
 
           <DialogFooter>
+            <Button type="button" variant="outline" disabled={isSubmitting || archiving} onClick={archive}>
+              {archiving ? "Archiving…" : "Archive image"}
+            </Button>
             <Button
               type="button"
               variant="outline"
-              disabled={isSubmitting}
+              disabled={isSubmitting || archiving}
               onClick={onClose}
             >
               Cancel
             </Button>
 
-            <SubmitButton loading={isSubmitting}>
+            <SubmitButton loading={isSubmitting} disabled={archiving}>
               Save Changes
             </SubmitButton>
           </DialogFooter>
