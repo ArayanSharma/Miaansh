@@ -4,7 +4,7 @@ import { Outlet, useLocation } from "react-router-dom";
 import { ErrorState } from "@/shared/components/ErrorState";
 import { LoadingState } from "@/shared/components/LoadingState";
 
-class RouteErrorBoundary extends Component {
+export class RouteErrorBoundary extends Component {
   state = { failed: false };
 
   static getDerivedStateFromError() {

@@ -1,14 +1,16 @@
-import { lazy } from "react";
+import { lazy, Suspense } from "react";
 import { Routes, Route } from "react-router-dom";
 
 import { ROUTES } from "@/shared/constants/routes.constants";
 import AuthLayout from "@/layouts/AuthLayout";
-import AdminLayout from "@/layouts/AdminLayout";
+import { RouteErrorBoundary } from "@/layouts/components/RouteOutlet";
+import { FullPageLoader } from "@/shared/components/FullPageLoader";
 import NotFoundPage from "@/pages/NotFoundPage";
 
 import ProtectedRoute from "./ProtectedRoute";
 import PublicRoute from "./PublicRoute";
 
+const AdminLayout = lazy(() => import("@/layouts/AdminLayout"));
 const LoginPage = lazy(() => import("@/features/auth/pages/LoginPage"));
 
 const DashboardPage = lazy(() => import("@/features/dashboard/pages/DashboardPage"));
@@ -40,7 +42,7 @@ const ChangePasswordPage = lazy(() => import("@/features/profile/pages/ChangePas
 export default function AppRoutes() {
   return (
     <Routes>
-      {/* Public Authentication Routes */}
+
       <Route element={<PublicRoute />}>
         <Route element={<AuthLayout />}>
           <Route
@@ -50,9 +52,14 @@ export default function AppRoutes() {
         </Route>
       </Route>
 
-      {/* Protected Admin Routes */}
       <Route element={<ProtectedRoute />}>
-        <Route element={<AdminLayout />}>
+        <Route element={
+          <RouteErrorBoundary>
+            <Suspense fallback={<FullPageLoader message="Loading dashboard..." />}>
+              <AdminLayout />
+            </Suspense>
+          </RouteErrorBoundary>
+        }>
           <Route
             path={ROUTES.DASHBOARD}
             element={<DashboardPage />}
@@ -176,7 +183,6 @@ export default function AppRoutes() {
         </Route>
       </Route>
 
-      {/* Not Found */}
       <Route path="*" element={<NotFoundPage />} />
     </Routes>
   );
