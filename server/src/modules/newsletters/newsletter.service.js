@@ -1,7 +1,7 @@
+import { escapeCsvValue, escapeRegex } from "../../common/utils/textEscaping.js";
 import { ApiError } from "../../common/utils/ApiError.js";
 import { Page } from "../pages/page.model.js";
 import { Section } from "../sections/section.model.js";
-import { escapeCsvValue, escapeRegex } from "../enquiries/enquiry.utils.js";
 import { Newsletter } from "./newsletter.model.js";
 
 export async function subscribe({ email, source, website }) {

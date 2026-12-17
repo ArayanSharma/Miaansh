@@ -1,3 +1,4 @@
+import { escapeRegex } from "../../common/utils/textEscaping.js";
 import { Banner } from "./banner.model.js";
 import { Page } from "../pages/page.model.js";
 import { Section } from "../sections/section.model.js";
@@ -25,13 +26,6 @@ const populateBannerMedia = (query) => {
 		.populate("desktopImage", mediaFields)
 		.populate("mobileImage", mediaFields)
 		.populate("foregroundImage", mediaFields);
-};
-
-const escapeRegex = (value) => {
-	return value.replace(
-		/[.*+?^${}()|[\]\\]/g,
-		"\\$&"
-	);
 };
 
 const validateSchedule = (startDate, endDate) => {

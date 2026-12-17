@@ -1,3 +1,4 @@
+import { escapeRegex } from "../../common/utils/textEscaping.js";
 import { FAQ } from "./faq.model.js";
 import { FAQ_STATUS, FAQ_SCOPE } from "./faq.constants.js";
 import { Service } from "../services/service.model.js";
@@ -7,8 +8,6 @@ import { ApiError } from "../../common/utils/ApiError.js";
 const SERVICE_FIELDS = "title slug status";
 
 const populateService = (query) => query.populate("service", SERVICE_FIELDS);
-
-const escapeRegex = (value = "") => value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
 const validateFaqScope = async (data) => {
   if (data.scope === FAQ_SCOPE.GENERAL) {

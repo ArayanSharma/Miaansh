@@ -1,3 +1,4 @@
+import { escapeRegex } from "../../common/utils/textEscaping.js";
 import mongoose from "mongoose";
 import { Media } from "../media/media.model.js";
 import { Blog } from "./blog.model.js";
@@ -10,7 +11,6 @@ import {
   calculateReadingTime,
   extractContentMediaIds,
   collectBlogMediaIds,
-  escapeRegex,
 } from "./blog.utils.js";
 import { validateMediaReferences } from "../media/media.reference.js";
 import { ApiError } from "../../common/utils/ApiError.js";

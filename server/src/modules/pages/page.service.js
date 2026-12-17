@@ -1,3 +1,4 @@
+import { escapeRegex } from "../../common/utils/textEscaping.js";
 import { Page } from "./page.model.js";
 import { DEFAULT_PAGES, PAGE_STATUS, PAGE_KEYS } from "./page.constants.js";
 import { ApiError } from "../../common/utils/ApiError.js";
@@ -12,10 +13,6 @@ const populatePageMedia = (query) => {
     .populate("banner.secondaryImage", mediaFields)
     .populate("banner.mobileImage", mediaFields)
     .populate("seo.ogImage", mediaFields);
-};
-
-const escapeRegex = (value) => {
-  return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 };
 
 export const getAllPages = async ({ page, limit, search, status }) => {

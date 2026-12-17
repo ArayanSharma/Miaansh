@@ -1,3 +1,4 @@
+import { escapeCsvValue, escapeRegex } from "../../common/utils/textEscaping.js";
 import crypto from "node:crypto";
 import { ENQUIRY_STATUS } from "./enquiry.constants.js";
 
@@ -5,10 +6,6 @@ export const generateReferenceNumber = () => {
   const date = new Date().toISOString().slice(0, 10).replace(/-/g, "");
   const random = crypto.randomBytes(8).toString("hex").toUpperCase();
   return `MA-${date}-${random}`;
-};
-
-export const escapeRegex = (value = "") => {
-  return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 };
 
 export const getEnquirySort = (sort) => {
@@ -76,16 +73,6 @@ export const isTerminalStatus = (status) => {
     ENQUIRY_STATUS.CONVERTED,
     ENQUIRY_STATUS.CLOSED,
   ].includes(status);
-};
-
-export const escapeCsvValue = (value) => {
-  let text = String(value ?? "");
-
-  if (/^[\s\uFEFF]*[=+\-@]/.test(text) || /^[\t\r\n]/.test(text)) {
-    text = `'${text}`;
-  }
-
-  return `"${text.replace(/"/g, '""')}"`;
 };
 
 const formatDate = (date) => date ? new Date(date).toISOString().slice(0, 10) : "";

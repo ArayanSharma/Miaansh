@@ -1,7 +1,7 @@
+import { escapeRegex } from "../../../common/utils/textEscaping.js";
 import { BlogCategory } from "./category.model.js";
 import { Blog } from "../blog.model.js";
 import { BLOG_STATUS, BLOG_CATEGORY_STATUS, RESERVED_CATEGORY_SLUGS } from "../blog.constants.js";
-import { escapeRegex } from "../blog.utils.js";
 import { ApiError } from "../../../common/utils/ApiError.js";
 import { generateSlug } from "../../../common/utils/generateSlug.js";
 import { validateMediaReferences } from "../../media/media.reference.js";

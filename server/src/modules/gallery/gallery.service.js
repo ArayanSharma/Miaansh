@@ -1,3 +1,4 @@
+import { escapeRegex } from "../../common/utils/textEscaping.js";
 import mongoose from "mongoose";
 
 import { Gallery } from "./gallery.model.js";
@@ -16,8 +17,6 @@ const sortOptions = {
   oldest: { createdAt: 1, _id: 1 },
   title: { title: 1, _id: 1 },
 };
-
-const escapeRegex = (value) => value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
 const populateGallery = (query) => {
   return query

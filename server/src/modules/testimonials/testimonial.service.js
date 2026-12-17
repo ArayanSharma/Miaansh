@@ -1,3 +1,4 @@
+import { escapeRegex } from "../../common/utils/textEscaping.js";
 import { Testimonial } from "./testimonial.model.js";
 import { TESTIMONIAL_STATUS } from "./testimonial.constants.js";
 import { ApiError } from "../../common/utils/ApiError.js";
@@ -6,10 +7,6 @@ import { validateMediaReferences } from "../media/media.reference.js";
 const MEDIA_FIELDS = "url altText width height format";
 
 const populateMedia = (query) => query.populate("avatar", MEDIA_FIELDS).populate("coverImage", MEDIA_FIELDS);
-
-const escapeRegex = (value = "") => {
-  return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-};
 
 const getSort = (sort) => {
   const options = {

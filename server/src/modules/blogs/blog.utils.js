@@ -132,7 +132,3 @@ export const collectBlogMediaIds = (blog) => {
     ids.filter(Boolean).map((id) => String(id).toLowerCase())
   )];
 };
-
-export const escapeRegex = (value = "") => {
-  return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-};

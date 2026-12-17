@@ -1,13 +1,10 @@
+import { escapeCsvValue, escapeRegex } from "../../common/utils/textEscaping.js";
 import crypto from "node:crypto";
 
 export const generateContactReference = () => {
   const date = new Date().toISOString().slice(0, 10).replace(/-/g, "");
   const random = crypto.randomBytes(8).toString("hex").toUpperCase();
   return `MAC-${date}-${random}`;
-};
-
-export const escapeRegex = (value = "") => {
-  return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 };
 
 export const getContactSort = (sort) => {
@@ -60,16 +57,6 @@ export const buildContactFilter = (query) => {
   }
 
   return filter;
-};
-
-export const escapeCsvValue = (value) => {
-  let text = String(value ?? "");
-
-  if (/^[\s\uFEFF]*[=+\-@]/.test(text) || /^[\t\r\n]/.test(text)) {
-    text = `'${text}`;
-  }
-
-  return `"${text.replace(/"/g, '""')}"`;
 };
 
 export const generateContactCsv = (items) => {

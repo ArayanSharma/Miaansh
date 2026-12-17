@@ -1,3 +1,4 @@
+import { escapeRegex } from "../../../common/utils/textEscaping.js";
 import { GalleryCategory } from "./category.model.js";
 import { Gallery } from "../gallery.model.js";
 import { GALLERY_STATUS } from "../gallery.constants.js";
@@ -6,8 +7,6 @@ import { generateSlug } from "../../../common/utils/generateSlug.js";
 import { validateMediaReferences } from "../../media/media.reference.js";
 
 const MEDIA_FIELDS = "url altText width height format";
-
-const escapeRegex = (value) => value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
 const sortOptions = {
   order: { order: 1, _id: 1 },

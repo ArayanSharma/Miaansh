@@ -1,3 +1,4 @@
+import { escapeRegex } from "../../common/utils/textEscaping.js";
 import { Service } from "./service.model.js";
 import { SERVICE_STATUS } from "./service.constants.js";
 import { ApiError } from "../../common/utils/ApiError.js";
@@ -30,10 +31,6 @@ const populateServiceMedia = (query) => {
     .populate("cta.mobileImage", MEDIA_FIELDS)
     .populate("cta.backgroundImage", MEDIA_FIELDS)
     .populate("seo.ogImage", MEDIA_FIELDS);
-};
-
-const escapeRegex = (value) => {
-  return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 };
 
 const validateUniqueSlug = async (slug, excludeId = null) => {

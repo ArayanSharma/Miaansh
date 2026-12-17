@@ -1,13 +1,11 @@
+import { escapeRegex } from "../../common/utils/textEscaping.js";
 import { Media } from "./media.model.js";
-import { env } from "../../config/env.js";
 import { ApiError } from "../../common/utils/ApiError.js";
 import {
   validateImageBuffer,
   uploadToCloudinary,
   deleteFromCloudinary,
 } from "./media.utils.js";
-
-const escapeRegex = (value) => value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
 const cleanupCloudAsset = async (publicId) => {
   try {
