@@ -5,7 +5,7 @@ import { asyncHandler } from "../../common/utils/asyncHandler.js";
 export const upload = asyncHandler(async (req, res) => {
   const media = await mediaService.uploadMedia(req.file, req.body, req.admin._id);
   return res.status(201).json(
-    new ApiResponse(201, media, "Image uploaded successfully")
+    new ApiResponse(201, media, "File uploaded successfully")
   );
 });
 
@@ -43,16 +43,17 @@ export const update = asyncHandler(async (req, res) => {
 export const replace = asyncHandler(async (req, res) => {
   const media = await mediaService.replaceMedia(
     req.validated.params.id,
-    req.file
+    req.file,
+    req.file?.fieldname === "document" ? "document" : "image"
   );
   return res.status(200).json(
-    new ApiResponse(200, media, "Image replaced successfully")
+    new ApiResponse(200, media, "File replaced successfully")
   );
 });
 
 export const remove = asyncHandler(async (req, res) => {
   await mediaService.deleteMedia(req.validated.params.id);
   return res.status(200).json(
-    new ApiResponse(200, null, "Image archived")
+    new ApiResponse(200, null, "File archived")
   );
 });

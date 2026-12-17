@@ -6,7 +6,7 @@ Miaansh Aviation is a CMS-managed aviation services website. Visitors browse avi
 | --- | --- | --- |
 | [client/](./client/README.md) | React and Vite public site, CMS sections, page metadata, and charter form | http://localhost:5173 |
 | [admin/](./admin/README.md) | React and Vite dashboard and editorial workflows | http://localhost:5174 |
-| [server/](./server/README.md) | Express REST API, MongoDB via Mongoose, HTTP-only JWT sessions, and Cloudinary media | http://localhost:5000/api/v1 |
+| [server/](./server/README.md) | Express REST API, MongoDB via Mongoose, HTTP-only JWT sessions, and local media | http://localhost:5000/api/v1 |
 
 The frontends use Tailwind CSS, shadcn/ui, Lucide, React Router, Axios, and React Hook Form. Zod validates forms and API inputs. Each application has its own dependencies and lockfile.
 
@@ -14,9 +14,9 @@ Start with the [manager handover](./docs/19-manager-handover.md) for the current
 
 ## Local setup
 
-1. Use Node.js 22.13 or a newer version supported by the lockfiles, npm, a local or dedicated development MongoDB database, and Cloudinary credentials for development.
+1. Use Node.js 22.13 or a newer version supported by the lockfiles, npm, a dedicated development MongoDB replica set and a writable uploads directory.
 2. Run `npm ci` from each of `server/`, `admin/`, and `client/`.
-3. Copy each app's `.env.example` to `.env`. On PowerShell, use `Copy-Item .env.example .env` in each app directory when a local file has yet to be created. Fill in the server database URL, independent JWT secrets, and Cloudinary credentials. Frontend variables are exposed to browsers, so keep secrets in the server environment.
+3. Copy each app's `.env.example` to `.env`. On PowerShell, use `Copy-Item .env.example .env` in each app directory when a local file has yet to be created. Fill in the server database URL, independent JWT secrets, and public API origin. Frontend variables are exposed to browsers, so keep secrets in the server environment.
 4. For a new development database, set the initial administrator details and use the bootstrap commands in the [server README](./server/README.md). To work with an existing development database, use its current CMS records.
 5. In three terminals, run `npm run dev` from `server/`, `admin/`, and `client/`. Open the [admin login](http://localhost:5174/login) and [public site](http://localhost:5173). [API health](http://localhost:5000/api/v1/health) reports whether MongoDB is connected.
 
@@ -30,7 +30,7 @@ Start with the [manager handover](./docs/19-manager-handover.md) for the current
 
 ## Architecture and API integration
 
-The browser apps use JavaScript, React Router, Axios, Hooks and Context. Admin uses Tiptap for rich articles. Public routes load page templates on demand. Express validates requests, applies publication and access rules, then reads or writes MongoDB through Mongoose. Cloudinary holds image files. The CMS stores stable Media IDs so replacement can update multiple placements.
+The browser apps use JavaScript, React Router, Axios, Hooks and Context. Admin uses Tiptap for rich articles. Public routes load page templates on demand. Express validates requests, applies publication and access rules, then reads or writes MongoDB through Mongoose. Multer stages uploads on disk. Back up the [media volume](./docs/local-media.md) alongside MongoDB. The CMS stores stable Media IDs so replacement can update multiple placements.
 
 | Directory | Responsibility |
 | --- | --- |

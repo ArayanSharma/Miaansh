@@ -1,7 +1,11 @@
 import assert from "node:assert/strict";
-import { EventEmitter, once } from "node:events";
+import { once } from "node:events";
 import { after, before, test } from "node:test";
 
+import { mkdtemp, readdir, rm, writeFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import sharp from "sharp";
 import bcrypt from "bcrypt";
 import mongoose from "mongoose";
 
@@ -18,10 +22,8 @@ Object.assign(process.env, {
   ADMIN_PASSWORD: "fixture-admin-password",
   JWT_ACCESS_SECRET: "local-test-access-secret-do-not-use",
   JWT_REFRESH_SECRET: "local-test-refresh-secret-do-not-use",
-  CLOUDINARY_CLOUD_NAME: "test-cloud",
-  CLOUDINARY_API_KEY: "test-key",
-  CLOUDINARY_API_SECRET: "test-secret",
-  CLOUDINARY_FOLDER: "miaansh-test",
+  UPLOAD_DIR: await mkdtemp(join(tmpdir(), "miaansh-files-")),
+  PUBLIC_API_ORIGIN: "https://api.example.test",
 });
 
 const { default: app } = await import("../../src/app.js");
@@ -35,12 +37,13 @@ const { Banner } = await import("../../src/modules/banners/banner.model.js");
 const { Page } = await import("../../src/modules/pages/page.model.js");
 const { Settings } = await import("../../src/modules/settings/settings.model.js");
 const { Section } = await import("../../src/modules/sections/section.model.js");
-const { default: cloudinary } = await import("../../src/config/cloudinary.js");
+const { initializeStorage, uploadRoot } = await import("../../src/config/storage.js");
 
 let server;
 let baseUrl;
 
 before(async () => {
+  await initializeStorage();
   server = app.listen(0, "127.0.0.1");
   await once(server, "listening");
   baseUrl = "http://127.0.0.1:" + server.address().port + "/api/v1";
@@ -52,6 +55,7 @@ after(async () => {
       server.close((error) => error ? reject(error) : resolve());
     });
   }
+  await rm(uploadRoot, { recursive: true, force: true });
 });
 
 function request(path, { method = "GET", origin = adminOrigin, body, cookies } = {}) {
@@ -219,33 +223,15 @@ test("media batches validate every file before uploading and preserve the valida
   const sessionId = new mongoose.Types.ObjectId();
   t.mock.method(Admin, "findById", async () => ({ _id: adminId, isActive: true }));
   t.mock.method(Session, "findOne", async () => ({ _id: sessionId }));
-  t.mock.method(Media, "create", async (record) => record);
-
-  let uploads = 0;
-  t.mock.method(cloudinary.uploader, "upload_stream", (_, callback) => {
-    const stream = new EventEmitter();
-    stream.end = () => callback(null, {
-      public_id: "test-image-" + ++uploads,
-      secure_url: "https://media.example.test/image.png",
-      resource_type: "image",
-      format: "png",
-      width: 1,
-      height: 1,
-      bytes: 68,
-    });
-    return stream;
-  });
-
-  const png = new Blob([Buffer.from(
-    "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+/oV0AAAAASUVORK5CYII=",
-    "base64",
-  )], { type: "image/png" });
+  t.mock.method(Media.db, "transaction", callback => callback({}));
+  const insert = t.mock.method(Media, "insertMany", async records => records);
+  const png = await createPng();
   const fakeImage = new Blob(["plain text supplied as an image"], { type: "image/png" });
   const cookies = "accessToken=" + generateAccessToken(adminId, sessionId);
 
   function upload(...images) {
     const body = new FormData();
-    images.forEach((image, index) => body.append("images", image, "fixture-" + index + ".png"));
+    images.forEach((image, index) => body.append("images", image, "fixture-" + index + "." + image.type.split("/")[1]));
     return fetch(baseUrl + "/admin/media/upload-multiple", {
       method: "POST",
       headers: { Origin: adminOrigin, Cookie: cookies },
@@ -255,14 +241,145 @@ test("media batches validate every file before uploading and preserve the valida
 
   const invalid = await upload(png, fakeImage);
   assert.equal(invalid.status, 415);
-  assert.equal(uploads, 0);
+  assert.equal(insert.mock.callCount(), 0);
+  assert.deepEqual(await readdir(join(uploadRoot, "general")), []);
 
-  const valid = await upload(png, png);
+  const avif = new Blob([await sharp({ create: { width: 8, height: 4, channels: 3, background: "blue" } })
+    .avif().toBuffer()], { type: "image/avif" });
+  const valid = await upload(png, avif);
   assert.equal(valid.status, 201);
   const records = (await valid.json()).data;
-  assert.deepEqual(records.map((record) => record.mimeType), ["image/png", "image/png"]);
-  assert.deepEqual(records.map((record) => record.originalName), ["fixture-0.png", "fixture-1.png"]);
-  assert.equal(uploads, 2);
+  assert.deepEqual(records.map((record) => record.mimeType), ["image/png", "image/avif"]);
+  assert.deepEqual(records.map((record) => record.originalName), ["fixture-0.png", "fixture-1.avif"]);
+  assert.deepEqual(await readdir(join(uploadRoot, ".staging")), []);
+  assert.equal(insert.mock.callCount(), 1);
+  assert.notEqual(records[0].publicId, records[1].publicId);
+});
+
+test("a transaction abort cleans up all prepared images", async t => {
+  const { uploadMultipleMedia } = await import("../../src/modules/media/media.service.js");
+  const png = await createPng();
+  const files = [];
+  for (const name of ["first.png", "second.png"]) {
+    const path = join(uploadRoot, ".staging", name);
+    await writeFile(path, Buffer.from(await png.arrayBuffer()));
+    files.push({ path, originalname: name, mimetype: png.type });
+  }
+  t.mock.method(Media.db, "transaction", callback => callback({}));
+  t.mock.method(Media, "insertMany", async () => { throw new Error("Transaction aborted"); });
+  t.mock.method(Media, "exists", async () => null);
+  await assert.rejects(uploadMultipleMedia(files, { folder: "blogs" }, new mongoose.Types.ObjectId()), /aborted/);
+  assert.deepEqual(await readdir(join(uploadRoot, "blogs")), []);
+  assert.deepEqual(await readdir(join(uploadRoot, ".staging")), []);
+});
+
+
+async function createPng() {
+  const bytes = await sharp({ create: { width: 8, height: 4, channels: 3, background: "red" } }).png().toBuffer();
+  return new Blob([bytes], { type: "image/png" });
+}
+
+function adminSession(t) {
+  const adminId = new mongoose.Types.ObjectId();
+  const sessionId = new mongoose.Types.ObjectId();
+  t.mock.method(Admin, "findById", async () => ({ _id: adminId, isActive: true }));
+  t.mock.method(Session, "findOne", async () => ({ _id: sessionId }));
+  return "accessToken=" + generateAccessToken(adminId, sessionId);
+}
+
+function sendUpload(path, cookie, file, folder) {
+  const pdf = file.type === "application/pdf";
+  const body = new FormData();
+  body.append(pdf ? "document" : "image", file, pdf ? "terms.pdf" : "aircraft.png");
+  if (folder) body.append("folder", folder);
+  return fetch(baseUrl + "/admin/media/" + path, {
+    method: path.includes("replace") ? "PATCH" : "POST",
+    headers: { Origin: adminOrigin, Cookie: cookie },
+    body,
+  });
+}
+
+test("images use public URLs, restrict mutations and survive a failed replacement", async t => {
+  const cookies = adminSession(t);
+  const png = await createPng();
+  let saved;
+  t.mock.method(Media, "create", async record => (saved = record));
+  t.mock.method(Media, "findOne", async () => saved);
+  t.mock.method(Media, "exists", async query => saved?.publicId === query.publicId);
+  assert.equal((await sendUpload("upload", "", png)).status, 401);
+  assert.equal((await sendUpload("upload", cookies, png, "../general")).status, 400);
+  const created = await sendUpload("upload", cookies, png, "services");
+  assert.equal(created.status, 201);
+  const image = (await created.json()).data;
+  assert.equal(image.url, "https://api.example.test/uploads/services/" + image.publicId);
+  const url = new URL(saved.url, baseUrl);
+  const response = await fetch(url);
+  assert.equal(response.headers.get("cross-origin-resource-policy"), "cross-origin");
+  assert.equal(response.headers.get("content-type"), "image/png");
+  assert.equal((await response.arrayBuffer()).byteLength, image.size);
+
+  const replacement = image._id + "/replace";
+  const update = t.mock.method(Media, "findOneAndUpdate", async () => { throw new Error("DB failure"); });
+  const failed = await sendUpload(replacement, cookies, png);
+  assert.equal(failed.status, 500);
+  assert.deepEqual(await readdir(join(uploadRoot, "services")), [image.publicId]);
+  update.mock.mockImplementation(async (filter, changes) => (saved = { ...saved, ...changes.$set }));
+  const updated = await sendUpload(replacement, cookies, png);
+  assert.equal(updated.status, 200);
+  assert.equal((await updated.json()).data._id, image._id);
+  assert.notEqual(saved.publicId, image.publicId);
+  assert.equal((await fetch(url)).status, 404);
+
+  const target = "/admin/media/" + image._id;
+  assert.equal((await request(target, { method: "DELETE" })).status, 401);
+  let inUse = true;
+  t.mock.method(Media.db, "model", name => ({ exists: async () => name === "Blog" && inUse }));
+  t.mock.method(Media, "updateOne", async () => {
+    saved = null;
+    return { modifiedCount: 1 };
+  });
+  assert.equal((await request(target, { method: "DELETE", cookies })).status, 409);
+  assert.deepEqual(await readdir(join(uploadRoot, "services")), [saved.publicId]);
+  inUse = false;
+  assert.equal((await request(target, { method: "DELETE", cookies })).status, 200);
+  assert.deepEqual(await readdir(join(uploadRoot, "services")), []);
+});
+
+test("a failed insert and an oversized file leave no public files", async t => {
+  const cookies = adminSession(t);
+  t.mock.method(Media, "create", async () => { throw new Error("DB failure"); });
+  t.mock.method(Media, "exists", async () => null);
+  const failed = await sendUpload("upload", cookies, await createPng(), "gallery");
+  assert.equal(failed.status, 500);
+  const big = new Blob([new Uint8Array(5 * 1024 * 1024 + 1)], { type: "image/png" });
+  assert.equal((await sendUpload("upload", cookies, big, "gallery")).status, 413);
+  assert.deepEqual(await readdir(join(uploadRoot, "gallery")), []);
+  assert.deepEqual(await readdir(join(uploadRoot, ".staging")), []);
+});
+
+test("documents reject active content, require authentication and never use the static route", async t => {
+  const cookies = adminSession(t);
+  let saved;
+  t.mock.method(Media, "create", async record => (saved = record));
+  t.mock.method(Media, "findOne", async () => saved);
+  function pdf(action) {
+    const header = "%PDF-1.4\n1 0 obj\n<< /Type /Catalog " + action + " >>\nendobj\n";
+    const tail = "xref\n0 2\n0000000000 65535 f \n0000000009 00000 n \ntrailer\n<< /Size 2 /Root 1 0 R >>\nstartxref\n";
+    return new Blob([header, tail, String(header.length), "\n%%EOF\n"], { type: "application/pdf" });
+  }
+  assert.equal((await sendUpload("documents", cookies, pdf("/J#53 (test)"))).status, 415);
+  const file = pdf("");
+  const uploaded = await sendUpload("documents", cookies, file);
+  assert.equal(uploaded.status, 201);
+  const route = "/admin/media/" + saved._id + "/file";
+  assert.equal((await request(route)).status, 401);
+  const download = await request(route, { cookies });
+  assert.equal(download.status, 200);
+  assert.match(download.headers.get("content-disposition"), /^attachment/);
+  assert.equal(await download.text(), await file.text());
+  for (const folder of ["documents", ".staging", ".migration", "..%2Fdocuments"]) {
+    assert.equal((await fetch(new URL("/uploads/" + folder + "/" + saved.publicId, baseUrl))).status, 404);
+  }
 });
 
 test("public hero banners require a published page, visible hero and active schedule", async (t) => {

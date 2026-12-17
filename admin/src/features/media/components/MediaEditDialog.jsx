@@ -49,7 +49,7 @@ export function MediaEditDialog({
   });
 
   const archive = async () => {
-    if (!window.confirm("Archive this unused image? The stored file will be retained.")) return;
+    if (!window.confirm("Archive this unused image? This will delete the stored file.")) return;
     setArchiving(true);
     try {
       await mediaApi.archive(item._id);

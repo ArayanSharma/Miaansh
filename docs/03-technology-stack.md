@@ -42,7 +42,7 @@ This document defines the **approved technology stack**, **architectural pattern
 | **Authentication** | JWT + HTTP-only cookies | Session-backed access & refresh authentication |
 | **Authorization** | Single-admin middleware | Verify the administrator and active session |
 | **Password Hashing** | `bcrypt` | Salted cryptographic password hashing |
-| **Media** | Cloudinary | Image storage referenced by MongoDB Media IDs |
+| **Media** | Multer and Sharp | Local files referenced by MongoDB Media IDs |
 | **File Uploads** | `multer` | Multipart form-data parsing for image/media uploads |
 | **Validation** | `zod` | Request `body`, `params`, and `query` schema validation |
 | **Security Middleware** | `helmet`, `cors`, `express-rate-limit` | HTTP security headers, origin whitelisting, and abuse throttling |

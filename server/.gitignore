@@ -4,6 +4,7 @@ node_modules/
 !.env.example
 logs/
 *.log
+# Local media, private staging and migration manifests
 uploads/
 coverage/
 dist/

@@ -39,7 +39,7 @@ Protected routes verify the JWT, active session, and administrator account in `a
 
 ## 5. File Upload Security (`upload.middleware.js`)
 
-Multer holds uploads in memory, limits each image to 5 MiB and allows up to five per batch. Use the media type and file signature checks for JPEG, PNG, WebP and AVIF. Store Cloudinary identifiers and metadata in Media. Archive unused images only after reference checks. Keep administrator CSV exports and subscriber addresses out of source control and logs.
+Multer stages uploads in a private directory. Each file is limited to 5 MiB, with up to five images per batch. Verify file signatures, decode images and restrict PDF delivery to authenticated downloads. See [storage controls](local-media.md). Archive unused images only after reference checks. Keep administrator CSV exports and subscriber addresses out of source control and logs.
 
 ---
 

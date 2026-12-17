@@ -23,7 +23,7 @@ flowchart TB
 
     subgraph Persistence["Data & Assets"]
         Mongo[("MongoDB (Mongoose)")]
-        Storage[("Cloudinary media storage")]
+        Storage[("Persistent uploads volume")]
     end
 
     ClientApp -->|"HTTPS/HTTP JSON (/api/v1/*)"| Express
@@ -118,4 +118,4 @@ flowchart TD
 
 ## 5. Data boundaries
 
-MongoDB stores publication flags, media references and customer records. Cloudinary stores image files. The public API filters drafts, resolves media and generates the sitemap. The admin app edits through protected endpoints. Both travel forms use Enquiries, with separate collections for Contacts and newsletter subscriptions. See the [schema notes](06-database-design.md).
+MongoDB stores publication flags, media references and customer records. The API stores images and private PDFs on a [persistent volume](local-media.md). The public API filters drafts, resolves media and generates the sitemap. The admin app edits through protected endpoints. Both travel forms use Enquiries, with separate collections for Contacts and newsletter subscriptions. See the [schema notes](06-database-design.md).

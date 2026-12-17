@@ -6,7 +6,7 @@ Miaansh Aviation is a public aviation website with a single-administrator CMS. V
 | --- | --- |
 | [Client](../client/README.md) | React pages, dynamic routes, public forms and metadata |
 | [Admin](../admin/README.md) | Authenticated editing, publication, media selection and customer records |
-| [Server](../server/README.md) | Express API, sessions, validation, MongoDB persistence and Cloudinary integration |
+| [Server](../server/README.md) | Express API, sessions, validation, MongoDB persistence and local media storage |
 
 The two browser applications use the same versioned API. MongoDB holds the relationships between editorial records and media. The server resolves Media IDs for public display. Publishing a service or article makes it eligible for its shared detail template.
 

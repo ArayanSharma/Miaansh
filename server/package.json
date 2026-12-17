@@ -7,6 +7,7 @@
     "test": "node --test",
     "dev": "node --watch src/server.js",
     "start": "node src/server.js",
+    "media:migrate": "node src/scripts/migrateMedia.js",
     "seed:admin": "node src/seeds/admin.seed.js",
     "seed:pages": "node src/seeds/pages.seed.js",
     "seed:sections": "node src/seeds/sections.seed.js",
@@ -22,7 +23,6 @@
   "type": "module",
   "dependencies": {
     "bcrypt": "^6.0.0",
-    "cloudinary": "^2.11.0",
     "cookie-parser": "^1.4.7",
     "cors": "^2.8.6",
     "dotenv": "^18.0.10",
@@ -34,6 +34,7 @@
     "mongoose": "^9.13.4",
     "multer": "^2.5.0",
     "sanitize-html": "^2.18.2",
+    "sharp": "^0.35.6",
     "zod": "^4.6.7"
   },
   "devDependencies": {

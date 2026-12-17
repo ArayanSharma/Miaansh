@@ -2,7 +2,7 @@
 
 ## 1. Relationships
 
-One primary Admin owns sessions. Pages have ordered Sections. Galleries and blogs belong to categories. Service FAQs reference services. Media IDs connect editorial content to Cloudinary images. Customer enquiries store a service snapshot where applicable. The [Mongoose modules](../server/src/modules/) define the authoritative constraints.
+One primary Admin owns sessions. Pages have ordered Sections. Galleries and blogs belong to categories. Service FAQs reference services. Media IDs connect editorial content to local images. Customer enquiries store a service snapshot where applicable. The [Mongoose modules](../server/src/modules/) define the authoritative constraints.
 
 ## 2. Authentication
 
@@ -100,14 +100,14 @@ Homepage section content supports the following optional fields.
 | `altText` | `String` | Trimmed, maximum 300 characters |
 | `archivedAt` | `Date` | Library archive timestamp. Active records have a missing or null value |
 | `originalName` | `String` | Required uploaded original filename |
-| `publicId` | `String` | Required, unique Cloudinary public identifier |
-| `url` | `String` | Required public HTTPS asset URL |
-| `resourceType` | `String` | Image resource type |
-| `mimeType` | `String` | JPEG, PNG, WebP, or AVIF MIME type |
-| `format` | `String` | Stored image format |
+| `publicId` | `String` | Unique stored filename including extension. Combine with folder to locate the file |
+| `url` | `String` | Relative delivery path. The API prefixes the configured origin |
+| `resourceType` | `String` | `image` or `document` |
+| `mimeType` | `String` | JPEG, PNG, WebP, AVIF or PDF MIME type |
+| `format` | `String` | Stored file format |
 | `size` | `Number` | File size in bytes |
 | `width`, `height` | `Number` | Image dimensions |
-| `folder` | `String` | General, pages, banners, services, gallery, blogs, testimonials, settings, or profile |
+| `folder` | `String` | General, pages, banners, services, gallery, blogs, testimonials, settings, profile or documents |
 | `uploadedBy` | `ObjectId` | Ref `Admin` |
 | `createdAt`, `updatedAt` | `Date` | Mongoose timestamps |
 

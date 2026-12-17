@@ -1,9 +1,11 @@
 import { Router } from "express";
 import { rateLimit } from "express-rate-limit";
 
+import { privateDocument } from "./media.delivery.js";
 import * as mediaController from "./media.controller.js";
 import {
   uploadMediaSchema,
+  documentSchema,
   updateMediaSchema,
   mediaQuerySchema,
   mediaParamsSchema,
@@ -12,6 +14,7 @@ import { authenticate } from "../../common/middlewares/auth.middleware.js";
 import { csrfProtection } from "../../common/middlewares/csrf.middleware.js";
 import { validate } from "../../common/middlewares/validate.middleware.js";
 import {
+  uploadDocument,
   uploadSingleImage,
   uploadMultipleImages,
 } from "../../common/middlewares/upload.middleware.js";
@@ -48,6 +51,11 @@ router.post(
   validate(uploadMediaSchema),
   mediaController.uploadMultiple
 );
+
+router.post("/documents", uploadLimiter, uploadDocument, validate(documentSchema), mediaController.upload);
+router.get("/:id/file", validate(mediaParamsSchema, "params"), privateDocument);
+router.patch("/:id/replace-document", uploadLimiter, validate(mediaParamsSchema, "params"),
+  uploadDocument, mediaController.replace);
 
 router.get("/", validate(mediaQuerySchema, "query"), mediaController.getAll);
 

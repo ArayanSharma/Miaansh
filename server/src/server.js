@@ -1,5 +1,6 @@
 import mongoose from "mongoose";
 
+import { initializeStorage } from "./config/storage.js";
 import app from "./app.js";
 import { env } from "./config/env.js";
 import { connectDB } from "./config/db.js";
@@ -16,6 +17,7 @@ const reportFailure = (message, error) => {
 
 const startServer = async () => {
   try {
+    await initializeStorage();
     await connectDB();
 
     server = app.listen(env.PORT, () => {

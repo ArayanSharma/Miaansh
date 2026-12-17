@@ -5,12 +5,15 @@ import cookieParser from "cookie-parser";
 import { rateLimit } from "express-rate-limit";
 
 import { webOrigins } from "./config/env.js";
+import { mediaUrl } from "./config/storage.js";
+import { publicImage } from "./modules/media/media.delivery.js";
 import apiRoutes from "./routes/index.js";
 import { notFound } from "./common/middlewares/notFound.middleware.js";
 import { errorHandler } from "./common/middlewares/error.middleware.js";
 
 const app = express();
 
+app.set("json replacer", mediaUrl);
 app.disable("x-powered-by");
 app.use(helmet());
 
@@ -38,6 +41,7 @@ app.use(["/api/v1/admin", "/api/v1/auth"], (req, res, next) => {
   next();
 });
 
+app.get("/uploads/:folder/:filename", publicImage);
 app.use("/api", limiter);
 app.use(express.json({ limit: "1mb" }));
 app.use(express.urlencoded({ extended: true, limit: "1mb" }));

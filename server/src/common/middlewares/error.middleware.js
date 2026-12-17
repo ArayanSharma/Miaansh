@@ -1,5 +1,3 @@
-import { env } from "../../config/env.js";
-
 export const errorHandler = (err, req, res, next) => {
   if (res.headersSent) return next(err);
 
@@ -20,10 +18,10 @@ export const errorHandler = (err, req, res, next) => {
     switch (err.code) {
       case "LIMIT_FILE_SIZE":
         statusCode = 413;
-        message = "Image size must not exceed 5 MB";
+        message = "File size must not exceed 5 MB";
         break;
       case "LIMIT_FILE_COUNT":
-        message = "Maximum 5 images are allowed";
+        message = "Too many files";
         break;
       case "LIMIT_UNEXPECTED_FILE":
         message = "Unexpected file field or too many files";
@@ -55,7 +53,10 @@ export const errorHandler = (err, req, res, next) => {
     statusCode = 500;
   }
 
-  const isProduction = env.NODE_ENV === "production";
+  if (err.path || err.syscall) {
+    message = "File unavailable";
+    errors = [];
+  }
 
   if (statusCode >= 500) {
     console.error("API request failed", {
@@ -68,8 +69,7 @@ export const errorHandler = (err, req, res, next) => {
   return res.status(statusCode).json({
     success: false,
     statusCode,
-    message: isProduction && statusCode >= 500 ? "Internal server error" : message,
-    errors: isProduction && statusCode >= 500 ? [] : errors,
-    ...(env.NODE_ENV === "development" && err.type !== "entity.parse.failed" && { stack: err.stack }),
+    message: statusCode >= 500 ? "Internal server error" : message,
+    errors: statusCode >= 500 ? [] : errors,
   });
 };

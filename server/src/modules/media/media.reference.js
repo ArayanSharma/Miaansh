@@ -6,7 +6,7 @@ export const validateMediaReferences = async (mediaIds = []) => {
 
   if (!ids.length) return;
 
-  const existingMedia = await Media.find({ _id: { $in: ids }, archivedAt: null })
+  const existingMedia = await Media.find({ _id: { $in: ids }, archivedAt: null, resourceType: "image" })
     .select("_id")
     .lean();
 

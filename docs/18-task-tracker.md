@@ -33,6 +33,6 @@ Snapshot for 17 December 2026. The original planning phases have been replaced b
 | Business | Seven draft services. See the [per-service register](19-manager-handover.md#service-register) | 7 |
 | Business | Confirm phone and email, office hours and map, social and WhatsApp ownership, legal documents | 4 |
 | Manager | Review design against approved references and confirm acceptance of the implemented CMS scope | 2 |
-| QA | Real Cloudinary writes and broad physical-device/accessibility testing | 2 |
+| QA | Production volume verification and broad physical-device/accessibility testing | 2 |
 
 **33 of 48 items verified (68.75%).** This is an acceptance checklist, not a percentage of code written. Google Analytics, Search Console, Business Profile, domain, hosting, DNS, SSL and deployment have no weight here. No social accounts were created.

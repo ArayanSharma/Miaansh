@@ -12,7 +12,7 @@ This document defines environment variables, build commands, and deployment cons
 
 ### 1.1 Server
 
-Use the [server environment template](../server/.env.example) for the supported keys. Set `MONGODB_URI`, distinct JWT secrets, and the three Cloudinary credentials before starting the server. `CLOUDINARY_FOLDER` scopes media uploads. Set `ADMIN_NAME`, `ADMIN_EMAIL`, and `ADMIN_PASSWORD` when bootstrapping a new database.
+Use the [server environment template](../server/.env.example) for the supported keys. Set `MONGODB_URI`, distinct JWT secrets, `PUBLIC_API_ORIGIN` and an absolute `UPLOAD_DIR` on a persistent volume. Follow the [storage migration and recovery guide](local-media.md) before switching traffic. Set `ADMIN_NAME`, `ADMIN_EMAIL`, and `ADMIN_PASSWORD` when bootstrapping a new database.
 
 `CLIENT_URL` and `ADMIN_URL` must use HTTP or HTTPS. The API derives origins from their scheme, host, and port for CORS and CSRF, so a trailing slash does not affect either check. In production use HTTPS and deploy the admin and API on the same site so the browser sends `SameSite=Strict` cookies.
 
@@ -67,5 +67,5 @@ Deploy the backend before the admin and public clients so the page banner accept
 - [ ] Public and admin hosts serve `index.html` for direct navigation to React routes
 - [ ] Reverse proxy settings verified for client IP detection and rate limits
 - [ ] MongoDB Atlas / managed MongoDB network access & automated backups configured
-- [ ] Cloudinary credentials and folder verified with an authorized upload, replacement and delivery check
+- [ ] Persistent volume and public API origin verified with an authorized upload, replacement and delivery check
 - [ ] `GET /api/v1/health` (or equivalent health check) verified

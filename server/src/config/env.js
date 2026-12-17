@@ -1,3 +1,4 @@
+import path from "node:path";
 import dotenv from "dotenv";
 import { z } from "zod";
 
@@ -18,10 +19,20 @@ const envSchema = z.object({
   ADMIN_NAME: z.string().min(2).optional(),
   ADMIN_EMAIL: z.string().email().optional(),
   ADMIN_PASSWORD: z.string().min(12).optional(),
-  CLOUDINARY_CLOUD_NAME: z.string().min(1),
-  CLOUDINARY_API_KEY: z.string().min(1),
-  CLOUDINARY_API_SECRET: z.string().min(1),
-  CLOUDINARY_FOLDER: z.string().default("miaansh-aviation"),
+  UPLOAD_DIR: z.string().trim().min(1).default("uploads"),
+  PUBLIC_API_ORIGIN: httpUrl.refine(value => {
+    if (!URL.canParse(value)) return false;
+    const url = new URL(value);
+    return !url.username && !url.password && url.pathname === "/" && !url.search && !url.hash;
+  }, "Provide the API origin without a path or credentials").optional(),
+}).superRefine((config, ctx) => {
+  if (config.NODE_ENV !== "production") return;
+  if (!path.isAbsolute(config.UPLOAD_DIR)) {
+    ctx.addIssue({ code: "custom", path: ["UPLOAD_DIR"], message: "Use an absolute persistent storage path" });
+  }
+  if (!config.PUBLIC_API_ORIGIN) {
+    ctx.addIssue({ code: "custom", path: ["PUBLIC_API_ORIGIN"], message: "Set the public API origin" });
+  }
 });
 
 const result = envSchema.safeParse(process.env);

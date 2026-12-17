@@ -143,7 +143,7 @@ The health endpoint returns `200` while MongoDB is connected and `503` when the 
 
 ## 8. Media Management APIs (`/api/v1/admin/media`)
 
-All media routes require authentication and CSRF origin protection.
+Admin media routes require authentication. Writes also require the admin origin. See [storage and limits](local-media.md).
 
 | Method | Endpoint | Purpose |
 | :--- | :--- | :--- |
@@ -153,9 +153,13 @@ All media routes require authentication and CSRF origin protection.
 | `GET` | `/api/v1/admin/media/:id` | Get media details |
 | `PATCH` | `/api/v1/admin/media/:id` | Update title or alt text |
 | `PATCH` | `/api/v1/admin/media/:id/replace` | Replace the stored image |
-| `DELETE` | `/api/v1/admin/media/:id` | Archive unused media. Returns 409 for referenced assets and keeps the Cloudinary file |
+| `DELETE` | `/api/v1/admin/media/:id` | Archive unused media and remove its file. Referenced assets return 409 |
+| `POST` | `/api/v1/admin/media/documents` | Upload a private PDF as `document` |
+| `GET` | `/api/v1/admin/media/:id/file` | Download a private PDF |
+| `PATCH` | `/api/v1/admin/media/:id/replace-document` | Replace a PDF as `document` |
+| `GET` | `/uploads/:folder/:filename` | Public image only |
 
-Media list query parameters: `page`, `limit`, `search`, `folder`, and `sort` (`newest`, `oldest`, `largest`, `smallest`).
+The default library lists images. Use `folder=documents` for PDFs. Available parameters include `page`, `limit`, `search`, `folder`, and `sort` (`newest`, `oldest`, `largest`, `smallest`).
 
 ---
 
@@ -234,7 +238,7 @@ Banner scheduling is runtime-filtered using current server time:
 
 `foregroundImage` is an optional, nullable Media ID on banner create/update. Admin banner reads and public banner responses populate it as a Media object when provided. Use the exported transparent image for the hero overlay.
 
-`DELETE /api/v1/admin/banners/:id` does not delete associated Media or Cloudinary assets.
+`DELETE /api/v1/admin/banners/:id` does not delete associated Media or stored files.
 
 ---
 

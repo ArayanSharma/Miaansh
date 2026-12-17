@@ -6,8 +6,12 @@ const folderSchema = z.enum(Object.values(MEDIA_FOLDERS));
 export const uploadMediaSchema = z.object({
   title: z.string().trim().max(200).default(""),
   altText: z.string().trim().max(300).default(""),
-  folder: folderSchema.default(MEDIA_FOLDERS.GENERAL),
+  folder: folderSchema.exclude([MEDIA_FOLDERS.DOCUMENTS]).default(MEDIA_FOLDERS.GENERAL),
 }).strict();
+
+export const documentSchema = uploadMediaSchema.omit({ folder: true }).transform(data => ({
+  ...data, folder: MEDIA_FOLDERS.DOCUMENTS,
+}));
 
 export const updateMediaSchema = z.object({
   title: z.string().trim().max(200).optional(),
