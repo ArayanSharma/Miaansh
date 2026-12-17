@@ -4,7 +4,7 @@ This document explains how Miaansh Aviation enables non-technical administrators
 
 ---
 
-## 1. Core Design Principle: Structured CMS (Not a Page Builder)
+## 1. Structured content
 
 - **No unrestricted drag-and-drop builder:** Administrators cannot inject arbitrary layout grids, custom CSS, or raw HTML blocks.
 - **Schema-driven sections:** Every section belongs to a predefined `type` with a strict backend validation schema (`server/src/modules/sections/schemas/*.schema.js`) and matching React components on both `admin/` and `client/`.
@@ -16,7 +16,7 @@ This document explains how Miaansh Aviation enables non-technical administrators
 
 ```mermaid
 flowchart TD
-    Page["Page (slug: home, about, services, contact)"] --> S1["Section 1 (type: hero, order: 1, isVisible: true)"]
+    Page["Page (slug: home, about-us, services, contact-us)"] --> S1["Section 1 (type: hero, order: 1, isVisible: true)"]
     Page --> S2["Section 2 (type: about, order: 2, isVisible: true)"]
     Page --> S3["Section 3 (type: features, order: 3, isVisible: false)"]
     Page --> S4["Section 4 (type: cta, order: 4, isVisible: true)"]
@@ -24,7 +24,7 @@ flowchart TD
 ```
 
 ### Editable Attributes
-- **Page-level:** Page title, status (`draft` / `published`), and `[Proposed]` SEO metadata (`PageSEOForm`).
+- **Page-level:** Page title, status (`draft` / `published`), and SEO metadata.
 - **Section-level:** `heading`, `subheading`, `description`, structured `content` fields (images, bullet items, founder details, CTA label & link), `isVisible` toggle, and `order` index.
 - **Global & Collection-level:** Banners, Services, Blogs, Gallery, Testimonials, FAQs, and Site Settings.
 
@@ -32,47 +32,19 @@ flowchart TD
 
 ## 3. Section Types & Schema Mapping
 
-Based on the scaffolded files in `server/src/modules/sections/schemas/` and `admin/src/features/sections/editors/`:
+The [section constants](../server/src/modules/sections/section.constants.js) define the supported types. [Defaults](../server/src/modules/sections/section.defaults.js) pair a page and section key with a type. Each type has validated content and a corresponding [admin editor](../admin/src/features/sections/). When extending a type, update its validation, media extraction, editor and public presentation together.
 
-| Section `type` | Backend Schema File | Admin Editor (`admin/`) | Client Component (`client/`) |
-| :--- | :--- | :--- | :--- |
-| `hero` | `hero.schema.js` | `HeroEditor.jsx` | `HeroSection.jsx` |
-| `about` | `about.schema.js` | `AboutEditor.jsx` | `AboutSection.jsx` |
-| `features` | `features.schema.js` | `FeaturesEditor.jsx` | `StrengthsSection.jsx` / `OurStrengths.jsx` |
-| `founder` | `founder.schema.js` | `FounderEditor.jsx` | `FounderSection.jsx` / `FounderProfile.jsx` |
-| `visionMission` | `visionMission.schema.js` | `VisionMissionEditor.jsx` | `VisionMission.jsx` |
-| `cta` | `cta.schema.js` | `CTAEditor.jsx` | `CTABanner.jsx` |
-| `services` | *(Collection-backed)* | `ServicesEditor.jsx` | `ServicesSection.jsx` |
-| `blogs` | *(Collection-backed)* | `BlogsEditor.jsx` | `BlogsSection.jsx` |
-| `gallery` | *(Collection-backed)* | `GalleryEditor.jsx` | `GallerySection.jsx` |
-| `faqs` | *(Collection-backed)* | `FAQEditor.jsx` | `FAQSection.jsx` |
-| `testimonials` | *(Collection-backed)* | `TestimonialsEditor.jsx` | `TestimonialsSection.jsx` |
+## 4. Public rendering
 
----
+The client resolves published paths and fetches the page and visible sections. The [CMS feature](../client/src/features/cms/) and feature page components select the appropriate layout. A collection section controls presentation and selection. Services, articles and gallery entries keep their own publication or activation controls.
 
-## 4. Dynamic Rendering Pipeline (`client/`)
+## 5. Editing
 
-1. Page component (e.g., `HomePage.jsx`, `AboutPage.jsx`) calls `usePageContent(slug)`.
-2. `pageApi.js` fetches `GET /api/v1/pages/:slug`.
-3. Backend returns the published page and only sections with `isVisible: true`, sorted ascending by `order`.
-4. `SectionRenderer.jsx` iterates through `sections` and looks up each `section.type` in `sectionRegistry.js`.
-5. Unknown section types fail gracefully (skipped without crashing the page).
+Open Pages, select a page, then edit its banner and metadata or open Sections. Configure fields, choose Media Library assets, save and check the public URL after reload. A hidden section stays stored. Navigation visibility is independent of publication. For published content, saved changes can become public immediately.
 
----
+## 6. Pages
 
-## 5. Admin Editing Pipeline (`admin/`)
-
-1. Admin opens a page (`PagesListPage.jsx` → `EditPage.jsx`).
-2. `SectionList.jsx` displays attached sections with `SectionVisibility.jsx` (toggle) and `SectionOrder.jsx` (reorder).
-3. Selecting a section opens `EditSectionPage.jsx`, which resolves the corresponding editor from `editorRegistry.js`.
-4. Images are selected from the Media Library via `MediaPicker.jsx` or uploaded via `ImageUpload.jsx`.
-5. Saving validates inputs with Zod (`sectionSchema.js`) and persists via `PATCH /api/v1/admin/sections/:id`.
-
----
-
-## 6. Implemented Pages Module
-
-Default pages are seeded once with immutable `pageKey` values and editable slugs:
+Default pages are seeded once with immutable `pageKey` values and the following default paths. About, Services and Gallery allow slug edits. The remaining routes are fixed.
 
 - `home` — `/`
 - `about` — `/about-us`
@@ -92,12 +64,12 @@ Sections are separate documents linked to pages. Each section has a fixed `secti
 
 Initial seed mappings include:
 
-- Home: hero, about, services, features, founder, gallery, testimonials, blogs, enquiry
+- Home: hero, about, services, features, founder, blogs, gallery, testimonials, enquiry, FAQ
 - About: introduction, vision-mission, founder, strengths, CTA
 - Services: introduction, listing, aviation advantages, CTA
 - Gallery: introduction/listing and CTA
-- Blogs: listing
-- Contact: introduction and enquiry form
+- Blogs: featured articles, listing, recommendations, newsletter and CTA
+- Contact: introduction, enquiry form, office location, social links and CTA
 - Request Charter: charter enquiry form
 
 ---
@@ -106,7 +78,7 @@ Initial seed mappings include:
 
 The fixed-layout seed uses `section.defaults.js` and validates every default through `sectionSchemaRegistry`. Updates merge nested objects while arrays are replaced, media references are extracted into `mediaRefs`, and public responses resolve image IDs into Media documents in batches.
 
-The proposed defaults contain 25 sections across Home, About, Services, Gallery, Blogs, Contact, and Request Charter. Seed insertion is idempotent and preserves existing section content.
+Seed insertion is idempotent and preserves existing section content.
 
 ---
 
@@ -135,11 +107,10 @@ If any guard fails, public banner API returns an empty list and frontend can fal
 
 Each aviation service is stored as a complete reusable service document with embedded banner, overview, charter applications, benefits, gallery, CTA, SEO, and related-service fields.
 
-- Service content uses Media ObjectId references and a centralized `mediaRefs` array for future usage checking.
+- Service content uses Media ObjectId references and a centralized `mediaRefs` array for reference checks.
 - Draft/published state and featured status are independent from display order.
-- Initial seeds create six draft services: Helicopter Charter, Wedding Helicopter, Election Helicopter Services, Private Charters, Corporate & Wedding Services, and Big Aircraft Charter.
+- Service seeds create initial draft records. Use the editor to complete and approve each one.
 - The seed is idempotent and preserves existing service documents by matching the unique service slug.
-- API routes and full admin/public CRUD remain a later Services implementation step; Part 1 establishes constants, model, validation, utility functions, and seed data.
 
 ---
 
@@ -183,3 +154,5 @@ Blogs and blog categories are dynamic CMS collections separate from Pages and Se
 - Deactivating a category hides associated published blogs publicly without changing their publish status.
 - Public blog cards exclude full HTML content; detail APIs include sanitized content and populated Media references.
 - Related blogs use category scoring plus matching-tag scoring, followed by latest publish date.
+
+The Tiptap editor supports feature grids, image cards and numbered timelines with Media IDs. Related posts exclude the article being read. Set featured status in Blogs and choose the ordered recommendations separately under Pages → Blogs → Sections. The newsletter section controls copy, privacy text, image and visibility. Subscribers are managed separately under Newsletters.

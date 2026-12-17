@@ -10,7 +10,7 @@ This document defines mandatory security controls across API transport, authenti
 - **CORS.** `app.js` allows the normalized HTTP(S) origins from `CLIENT_URL` and `ADMIN_URL` and enables credentials.
 - **Rate Limiting (`rateLimit.middleware.js`):**
   - Login and password changes have dedicated rate limiters. Refresh is covered by the general API rate limiter.
-  - Anti-spam rate limiting on public submission endpoints (`POST /api/v1/enquiries`, `POST /api/v1/contacts`).
+  - Anti-spam rate limiting on public submission endpoints (`POST /api/v1/enquiries`, `POST /api/v1/contacts`, `POST /api/v1/newsletters/subscribe`).
   - General API rate limiting across `/api/v1/*`.
 
 ---
@@ -39,9 +39,7 @@ Protected routes verify the JWT, active session, and administrator account in `a
 
 ## 5. File Upload Security (`upload.middleware.js`)
 
-- **MIME & Extension Allowlist (`mediaTypes.js`):** Allow only approved image MIME types (e.g., `image/jpeg`, `image/png`, `image/webp`, `image/svg+xml` only if explicitly sanitized/needed).
-- **File Size Limits:** Enforce strict Multer `limits.fileSize` caps.
-- **Safe Filenames:** Generate random UUID/timestamp filenames on upload; never use raw client-supplied filenames on disk.
+Multer holds uploads in memory, limits each image to 5 MiB and allows up to five per batch. Use the media type and file signature checks for JPEG, PNG, WebP and AVIF. Store Cloudinary identifiers and metadata in Media. Archive unused images only after reference checks. Keep administrator CSV exports and subscriber addresses out of source control and logs.
 
 ---
 

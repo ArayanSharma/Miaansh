@@ -1,6 +1,6 @@
 # Miaansh Aviation Admin
 
-This dashboard is the single-admin CMS for pages, sections, banners, services, media, gallery, blogs, testimonials, FAQs, enquiries, contacts, and website settings.
+This dashboard is the single-admin CMS for pages, sections, banners, services, media, gallery, blogs, testimonials, FAQs, enquiries, contacts, newsletter subscribers and website settings.
 
 ## Run locally
 
@@ -18,4 +18,6 @@ Run `npm run build` for the production build and `npm run preview` to serve it l
 - **Pages** controls section order, visibility, SEO, and page banners. **Banners** manages independent placements, including scheduled homepage hero slides. **Media Library** manages assets used by both.
 - Publish or activate content using the relevant module's controls. For pages, also check section visibility. Settings and the enabled header and footer links apply to the public site.
 
-See the [CMS workflow](../docs/09-cms-architecture.md) and [authentication guide](../docs/08-authentication-rbac.md).
+Open [Enquiries](http://localhost:5174/enquiries) for both charter and Contact Us submissions. Use [Media Library](http://localhost:5174/media) to archive unused assets. The API protects images referenced by drafts and published records.
+
+See the [admin route guide](../docs/10-admin-dashboard.md), [CMS workflow](../docs/09-cms-architecture.md) and [authentication guide](../docs/08-authentication-rbac.md).

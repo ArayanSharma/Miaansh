@@ -1,78 +1,12 @@
-# 06. Database Design
+# 06. Database design
 
-This document defines the planned MongoDB (Mongoose) collections, relationships, schema fields, and indexing strategy for `server/`.
+## 1. Relationships
 
-> [!NOTE]
-> This document includes the original design and implementation notes. For current schema fields and indexes, use the matching files under `server/src/modules/`. The current authentication implementation uses `admins` and `sessions` as described in sections 2.5 and 2.6.
+One primary Admin owns sessions. Pages have ordered Sections. Galleries and blogs belong to categories. Service FAQs reference services. Media IDs connect editorial content to Cloudinary images. Customer enquiries store a service snapshot where applicable. The [Mongoose modules](../server/src/modules/) define the authoritative constraints.
 
----
+## 2. Authentication
 
-## 1. Entity-Relationship Overview
-
-```mermaid
-erDiagram
-    Role ||--o{ User : "assigned to"
-    Role }o--o{ Permission : "grants (Proposed)"
-    User ||--o{ Session : "owns"
-    User ||--o{ ActivityLog : "performs (Proposed)"
-    User ||--o{ Media : "uploads"
-    Page ||--o{ Section : "contains"
-    BlogCategory ||--o{ Blog : "categorizes"
-    GalleryCategory ||--o{ GalleryItem : "categorizes"
-    Media ||--o{ Banner : "referenced by"
-    Media ||--o{ Section : "referenced by"
-    Media ||--o{ Service : "referenced by"
-    Media ||--o{ Blog : "referenced by"
-    Media ||--o{ GalleryItem : "referenced by"
-```
-
----
-
-## 2. Core Collections
-
-### 2.1 `users` (`user.model.js`)
-| Field | Type | Constraints / Notes |
-| :--- | :--- | :--- |
-| `_id` | `ObjectId` | Primary key |
-| `name` | `String` | Required, trimmed |
-| `email` | `String` | Required, unique, lowercase |
-| `passwordHash` | `String` | Required (`bcrypt`), `select: false` |
-| `role` | `ObjectId` | Ref `Role`, required |
-| `avatar` | `ObjectId` | Ref `Media` (optional) |
-| `status` | `String` | Enum (`active`, `inactive`), default `active` |
-| `lastLoginAt` | `Date` | Updated on successful login |
-| `createdAt`, `updatedAt` | `Date` | Mongoose timestamps |
-
-**Indexes:** `{ email: 1 }` (unique), `{ role: 1, status: 1 }`.
-
-### 2.2 `roles` (`role.model.js`)
-| Field | Type | Constraints / Notes |
-| :--- | :--- | :--- |
-| `name` | `String` | Required, unique (e.g., `super_admin`, `admin`, `editor`) |
-| `slug` | `String` | Required, unique |
-| `description` | `String` | Optional role summary |
-| `permissions` | `[ObjectId]` / `[String]` | Refs `Permission` `[Proposed]` or permission keys |
-| `isSystem` | `Boolean` | Protects default seeded roles from deletion |
-| `createdAt`, `updatedAt` | `Date` | Timestamps |
-
-### 2.3 `permissions` (`permission.model.js`) `[Proposed]`
-| Field | Type | Constraints / Notes |
-| :--- | :--- | :--- |
-| `key` | `String` | Unique (`resource:action`, e.g., `pages:update`) |
-| `module` | `String` | Grouping label (`pages`, `users`, `blogs`, etc.) |
-| `description` | `String` | Human-readable purpose |
-
-### 2.4 `sessions` (`session.model.js`)
-| Field | Type | Constraints / Notes |
-| :--- | :--- | :--- |
-| `user` | `ObjectId` | Ref `User`, required |
-| `refreshTokenHash` | `String` | Hashed refresh token, required |
-| `userAgent` | `String` | Request User-Agent metadata |
-| `ipAddress` | `String` | Client IP metadata |
-| `isRevoked` | `Boolean` | Default `false` |
-| `expiresAt` | `Date` | Required; TTL index `{ expiresAt: 1 }, { expireAfterSeconds: 0 }` |
-
-### 2.5 `admins` (`admin.model.js`)
+### 2.1 `admins` (`admin.model.js`)
 | Field | Type | Constraints / Notes |
 | :--- | :--- | :--- |
 | `accountKey` | `String` | Required, unique, immutable value `primary` |
@@ -86,7 +20,7 @@ erDiagram
 
 **Indexes:** `{ accountKey: 1 }` (unique), `{ email: 1 }` (unique).
 
-### 2.6 `sessions` (`session.model.js`)
+### 2.2 `sessions` (`session.model.js`)
 | Field | Type | Constraints / Notes |
 | :--- | :--- | :--- |
 | `admin` | `ObjectId` | Ref `Admin`, required |
@@ -104,11 +38,11 @@ erDiagram
 | Field | Type | Constraints / Notes |
 | :--- | :--- | :--- |
 | `title` | `String` | Required |
-| `slug` | `String` | Required, unique (`home`, `about`, `services`, `contact`, etc.) |
+| `slug` | `String` | Required, unique (`home`, `about-us`, `services`, `contact-us`, etc.) |
 | `status` | `String` | Enum (`draft`, `published`), default `draft` |
-| `isSystem` | `Boolean` | Prevents accidental deletion of core routes |
-| `seo` | `Object` | `[Proposed]` `{ metaTitle, metaDescription, metaKeywords, ogImage }` |
-| `updatedBy` | `ObjectId` | Ref `User` |
+| `pageKey` | `String` | Fixed page identity, independent of the navigation flag `showInNavigation` |
+| `seo` | `Object` | `{ metaTitle, metaDescription, keywords, ogImage, noIndex }` |
+| `updatedBy` | `ObjectId` | Ref `Admin` |
 
 **Indexes:** `{ slug: 1 }` (unique), `{ status: 1 }`.
 
@@ -118,7 +52,7 @@ Page banners support an optional `mobileImage` Media reference and up to three s
 | Field | Type | Constraints / Notes |
 | :--- | :--- | :--- |
 | `page` | `ObjectId` | Ref `Page`, required |
-| `type` | `String` | Enum (`hero`, `about`, `features`, `founder`, `visionMission`, `cta`, `services`, `blogs`, `gallery`, `faqs`, `testimonials`) |
+| `type` | `String` | Enum (`hero`, `about`, `features`, `founder`, `vision-mission`, `cta`, `services`, `blogs`, `gallery`, `faq`, `testimonials`, `newsletter`, `enquiry`) |
 | `heading` | `String` | Primary section heading |
 | `subheading` | `String` | Optional subheading |
 | `description` | `String` | Section body copy |
@@ -164,6 +98,7 @@ Homepage section content supports the following optional fields.
 | :--- | :--- | :--- |
 | `title` | `String` | Trimmed, maximum 200 characters |
 | `altText` | `String` | Trimmed, maximum 300 characters |
+| `archivedAt` | `Date` | Library archive timestamp. Active records have a missing or null value |
 | `originalName` | `String` | Required uploaded original filename |
 | `publicId` | `String` | Required, unique Cloudinary public identifier |
 | `url` | `String` | Required public HTTPS asset URL |
@@ -180,23 +115,9 @@ Homepage section content supports the following optional fields.
 
 ---
 
-## 4. Aviation, Content & Administration Collections
+## 4. Services
 
-| Collection | Key Fields | Indexes |
-| :--- | :--- | :--- |
-| **`services`** (`service.model.js`) | `title`, `slug` (unique), `shortDescription`, `thumbnail` (Ref `Media`), embedded `banner`, `overview`, `applications`, `benefits`, `gallery`, `cta`, `relatedServices[]`, `seo`, `mediaRefs[]`, `status` (`draft`/`published`), `isFeatured`, `order`, `publishedAt`, audit refs | `{ status: 1, order: 1 }`, `{ status: 1, isFeatured: 1, order: 1 }`, `{ mediaRefs: 1 }`, `{ relatedServices: 1 }`, `{ createdAt: -1 }` |
-| **`blog_categories`** (`blogs/categories/category.model.js`) | `name`, `slug` (unique), `description`, `isActive` | `{ slug: 1 }` |
-| **`blogs`** (`blog.model.js`) | `title`, `slug` (unique), `excerpt`, `content`, `category` (Ref), `coverImage` (Ref `Media`), `author` (Ref `User`), `status` (`draft`/`published`), `publishedAt`, `seo` `[Proposed]` | `{ slug: 1 }`, `{ status: 1, publishedAt: -1 }`, `{ category: 1 }` |
-| **`gallery_categories`** (`gallery/categories/category.model.js`) | `name`, `slug` (unique), `order`, `isActive` | `{ slug: 1 }` |
-| **`gallery_items`** (`gallery.model.js`) | `title`, `caption`, `image` (Ref `Media`), `category` (Ref), `order`, `isVisible` | `{ category: 1, order: 1 }` |
-| **`testimonials`** (`testimonial.model.js`) | `clientName`, `designation`, `company`, `quote`, `rating`, `avatar` (Ref `Media`), `order`, `isVisible` | `{ isVisible: 1, order: 1 }` |
-| **`faqs` (`faq.model.js`) | `question`, `answer`, `category`, `order`, `isVisible` | `{ isVisible: 1, order: 1 }` |
-| **`enquiries`** (`enquiry.model.js`) | `fullName`, `email`, `phone`, `service` (Ref `Service` optional), `departure`, `destination`, `travelDate`, `passengers`, `notes`, `status` (`new`, `in_review`, `contacted`, `closed`) | `{ status: 1, createdAt: -1 }` |
-| **`contacts`** (`contact.model.js`) | `name`, `email`, `phone`, `subject`, `message`, `status` (`unread`, `read`, `resolved`) | `{ status: 1, createdAt: -1 }` |
-| **`settings`** (`setting.model.js`) | `siteName`, `tagline`, `logo` (Ref `Media`), `favicon` (Ref `Media`), `contactEmail`, `contactPhone`, `address`, `mapEmbedUrl`, `socialLinks[]`, `footerText` | Singleton / key-indexed |
-| **`activity_logs`** (`activityLog.model.js`) `[Proposed]` | `actor` (Ref `User`), `action`, `resource`, `resourceId`, `changes`, `ipAddress`, `createdAt` | `{ createdAt: -1 }`, `{ actor: 1 }` |
-
----
+Each service has a unique slug, publication and featured flags, order, thumbnail, banner, overview, highlights, benefits, options, process, CTA, SEO, related service references and Media references. See [service details](service-details.md) for editing and visibility.
 
 ## 5. Gallery Collections
 
@@ -317,13 +238,14 @@ Service deletion is blocked while a FAQ references the service. FAQs may be prep
 ### `enquiries` (`enquiries/enquiry.model.js`)
 | Field | Type | Constraints / Notes |
 | :--- | :--- | :--- |
+| `submissionKey` | `String` | Optional SHA-256 of submission UUID and validated payload. Sparse unique index. Excluded by default |
 | `referenceNumber` | `String` | Required, unique, immutable, format `MA-YYYYMMDD-RANDOM` |
 | `name`, `email`, `phone` | `String` | Required public customer contact fields |
 | `company` | `String` | Optional company name |
 | `service`, `serviceTitle` | `ObjectId`, `String` | Optional published Service reference plus immutable display snapshot |
 | `departure`, `destination`, `tripType` | `String`, `String`, `Enum` | Charter route and trip type |
 | `travelDate`, `returnDate`, `passengers` | `Date`, `Date`, `Number` | Optional charter schedule fields |
-| `message` | `String` | Optional requirements, maximum 5000 characters |
+| `message` | `String` | Required for Contact Us, optional for charter, maximum 5000 characters |
 | `source`, `status` | `Enum`, `Enum` | Submission source and lifecycle status |
 | `notes` | Embedded array | Admin-only notes with actor and timestamp |
 | `statusHistory` | Embedded array | Previous/current status, actor, timestamp |
@@ -334,6 +256,8 @@ Service deletion is blocked while a FAQ references the service. FAQs may be prep
 Indexes: `{ isArchived: 1, status: 1, createdAt: -1 }`, `{ isArchived: 1, isRead: 1, createdAt: -1 }`, `{ service: 1 }`, `{ email: 1 }`, `{ phone: 1 }`, `{ createdAt: -1 }`, `{ travelDate: 1 }`.
 
 ---
+
+For Contact Us, service selection is required. On existing installations verify the sparse unique index with `db.enquiries.getIndexes()`. Where automatic index creation is disabled, provision `db.enquiries.createIndex({ submissionKey: 1 }, { unique: true, sparse: true })` before relying on concurrent retry protection. Older records need no backfill.
 
 ## 10. Contacts Collection
 
@@ -376,3 +300,7 @@ Indexes: `{ isArchived: 1, status: 1, createdAt: -1 }`, `{ isArchived: 1, isRead
 | `updatedBy` | `ObjectId` | Ref `Admin` |
 
 Indexes: `{ key: 1 }` unique, `{ mediaRefs: 1 }`.
+
+## 12. Newsletter subscriptions
+
+`newsletters` stores a unique normalized email, source (blogs or article), consent and timestamp, privacy text snapshot, status and subscription and opt-out dates. Subscriber records are separate from newsletter presentation in Sections. Preserve opt-outs during imports and restores.

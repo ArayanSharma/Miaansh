@@ -1,58 +1,38 @@
-# 18. Task Tracker
+# 18. Development acceptance tracker
 
-**Overall Progress:** `0%` (`0 / 36` tasks completed)
+Snapshot for 17 December 2026. The original planning phases have been replaced by checks against the working applications. This tracker groups the audit into **48 acceptance items**. Each item has equal weight. Business acceptance and checks requiring a real provider or device remain open. Counting them separately avoids implying that passing the test suite releases all content.
 
-> [!IMPORTANT]
-> Do **not** mark any task complete (`[x]`) until its implementation is finished, verified by tests/builds per [15-testing-strategy.md](./15-testing-strategy.md), and relevant docs are updated.
+## Existing functionality confirmed in this review — 22
 
----
+| Group | Items checked | Count |
+| --- | --- | ---: |
+| Public templates | Home, About, Services listing, Gallery, Blogs listing, article details, missing-page view | 7 |
+| Published service routes | Helicopter charter, wedding, election, private charters | 4 |
+| Admin and API | Session lifecycle, profile, page editing, section visibility, banner management, FAQ management, category management, Tiptap article updates, general Contacts, newsletter consent and opt-outs, enquiry status and notes | 11 |
 
-## Phase 0: Documentation (`0 / 6`)
-- [ ] Project requirements reviewed and confirmed (including proposed features)
-- [ ] System architecture and pending decisions finalized (media storage, deployment platform)
-- [ ] Database design (`06-database-design.md`) reviewed and approved
-- [ ] API contracts (`07-api-documentation.md`) reviewed and approved
-- [ ] `AGENTS.md` and coding standards (`14-coding-standards.md`) reviewed and approved
-- [ ] Explicit user approval received to start Phase 1 development
+## Corrected and verified — 11
 
-## Phase 1: Backend Foundation (`0 / 5`)
-- [ ] Server initialization (`server/package.json` ES Modules, dependencies)
-- [ ] MongoDB connection (`config/db.js`)
-- [ ] Environment configuration (`config/env.js`, `.env.example`)
-- [ ] Express setup (`app.js`, `server.js`, `cors.js`, Helmet, rate limiting, health route)
-- [ ] Common utilities and core middlewares (`ApiError`, `ApiResponse`, `asyncHandler`, `validate`, `error`, `notFound`)
+| Item | Prior condition | Evidence after correction |
+| --- | --- | --- |
+| Service directory | Obsolete footer destinations | Four published links, eleven in the expanded fixture |
+| Page navigation | Hidden links and configurable slugs could conflict | Alias, visibility and protected slug checks |
+| Related articles | Current article could fill its own slot | Three eligible records yield two alternatives on the article page |
+| Featured content | Empty featured selections | Approved article and four published services selected in development |
+| Charter preselection | Missing service context | CTA opened home form with matching service |
+| Form reliability | Optional numeric fields blocked writes, retries could duplicate enquiries | Both forms persisted, concurrent retries returned one reference, unrated testimonial accepted |
+| Media archive | Removal disabled | Unused record archived and referenced record rejected in isolation |
+| Image descriptions | Missing alt text | Reviewed 48 assets and eight gallery entries, preserved decorative empty alt |
+| Search visibility | Incomplete sitemap, social metadata and indexing controls | Combined feed, global and per-record exclusions, robots build and browser metadata checks |
+| Development dependencies | Watcher dependency advisories | Server audit clear after moving to Node watch mode |
+| Developer handover | Obsolete scaffold and setup instructions | Readmes, feature guides, acceptance record and manager guide reconciled |
 
-## Phase 2: Authentication & RBAC (`0 / 5`)
-- [ ] User model (`user.model.js`)
-- [ ] Roles and permissions (`role.model.js`, `permission.model.js`, `roles.seed.js`, `permissions.seed.js`)
-- [ ] JWT and sessions (`session.model.js`, `auth.service.js`, `auth.controller.js`, HTTP-only cookies)
-- [ ] Authentication and RBAC middleware (`auth.middleware.js`, `permission.middleware.js`)
-- [ ] User CRUD (`users` module + `admin.seed.js` + auth/RBAC tests)
+## Outstanding — 15
 
-## Phase 3: CMS Backend (`0 / 6`)
-- [ ] Media management (`media` module + Multer + approved storage provider)
-- [ ] Pages and sections (`pages` and `sections` modules + section schemas + seeds)
-- [ ] Banners and services (`banners` and `services` modules, admin + public routes)
-- [ ] Blogs, gallery, FAQs, and testimonials (including `blogs/categories` and `gallery/categories`)
-- [ ] Enquiries, contacts, settings, and dashboard (`enquiries`, `contacts`, `settings`, `dashboard`)
-- [ ] API testing (unit & integration test suites in `server/tests/`)
+| Owner | Acceptance needed | Count |
+| --- | --- | ---: |
+| Business | Seven draft services. See the [per-service register](19-manager-handover.md#service-register) | 7 |
+| Business | Confirm phone and email, office hours and map, social and WhatsApp ownership, legal documents | 4 |
+| Manager | Review design against approved references and confirm acceptance of the implemented CMS scope | 2 |
+| QA | Real Cloudinary writes and broad physical-device/accessibility testing | 2 |
 
-## Phase 4: Admin Dashboard (`0 / 5`)
-- [ ] React, Tailwind CSS, `shadcn/ui`, `lucide-react`, and Axios setup
-- [ ] Admin layout (`AdminLayout`, `AuthLayout`, `Sidebar`, `Header`, route guards)
-- [ ] Authentication integration (`LoginPage`, `AuthContext`, `ChangePasswordForm`, `DashboardPage`)
-- [ ] CMS editors (`PagesListPage`, `EditPage`, `EditSectionPage`, `editorRegistry`, section editors, `MediaPicker`)
-- [ ] Management modules (`banners`, `services`, `blogs`, `gallery`, `faqs`, `testimonials`, `enquiries`, `contacts`, `users`, `roles`, `settings`, `profile`)
-
-## Phase 5: Client Website (`0 / 5`)
-- [ ] Figma design tokens verified and implemented (Tailwind theme, typography, `MainLayout`)
-- [ ] Public pages (`HomePage`, `AboutPage`, `ServicesPage`, `ServiceDetailsPage`, `BlogsPage`, `BlogDetailsPage`, `GalleryPage`)
-- [ ] Dynamic CMS integration (`SectionRenderer`, `sectionRegistry`, `usePageContent`, `SettingsContext`)
-- [ ] Contact and charter forms (`ContactPage`, `RequestCharterPage`, Zod validation)
-- [ ] Responsive design and cross-viewport verification
-
-## Phase 6: Production (`0 / 4`)
-- [ ] Security testing (cookies, CSRF, RBAC, rate limits, upload validation)
-- [ ] End-to-end integration testing (`client` ↔ `server` ↔ `admin`)
-- [ ] SEO metadata and performance optimization (`OptimizedImage`, production builds)
-- [ ] Production deployment and smoke verification
+**33 of 48 items verified (68.75%).** This is an acceptance checklist, not a percentage of code written. Google Analytics, Search Console, Business Profile, domain, hosting, DNS, SSL and deployment have no weight here. No social accounts were created.

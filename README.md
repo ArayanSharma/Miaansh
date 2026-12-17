@@ -10,6 +10,8 @@ Miaansh Aviation is a CMS-managed aviation services website. Visitors browse avi
 
 The frontends use Tailwind CSS, shadcn/ui, Lucide, React Router, Axios, and React Hook Form. Zod validates forms and API inputs. Each application has its own dependencies and lockfile.
 
+Start with the [manager handover](./docs/19-manager-handover.md) for the current development status, release dependencies and verification results. Contact Us and charter requests share Enquiries. General Contacts and newsletter subscriptions have separate records.
+
 ## Local setup
 
 1. Use Node.js 22.13 or a newer version supported by the lockfiles, npm, a local or dedicated development MongoDB database, and Cloudinary credentials for development.
@@ -46,4 +48,4 @@ The frontends use Tailwind CSS, shadcn/ui, Lucide, React Router, Axios, and Reac
 - [Architecture](./docs/04-system-architecture.md) and [folder structure](./docs/05-folder-structure.md)
 - [API reference](./docs/07-api-documentation.md), [database design](./docs/06-database-design.md), and [single-admin authentication](./docs/08-authentication-rbac.md)
 - [CMS workflow](./docs/09-cms-architecture.md), [testing](./docs/15-testing-strategy.md), and [deployment](./docs/16-deployment-guide.md)
-- [Audit and refactoring report](./docs/refactoring-report.md) for verification results and known limitations
+- [Audit and refactoring report](./docs/refactoring-report.md) for the historical baseline

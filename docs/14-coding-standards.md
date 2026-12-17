@@ -16,12 +16,12 @@ These coding standards apply across `server/`, `admin/`, and `client/` to ensure
 
 | Artifact | Convention | Example |
 | :--- | :--- | :--- |
-| **React Components & Pages** | PascalCase `.jsx` | `HeroSection.jsx`, `UsersPage.jsx` |
+| **React Components & Pages** | PascalCase `.jsx` | `HeroSection.jsx`, `ServicesPage.jsx` |
 | **React Hooks** | `use` + PascalCase `.js` | `useBanners.js`, `usePermission.js` |
-| **Frontend APIs & Schemas** | camelCase `.js` | `pageApi.js`, `userSchema.js` |
+| **Frontend APIs & Schemas** | camelCase `.js` | `pageApi.js`, `page.schema.js` |
 | **Backend Module Files** | `<domain>.<layer>.js` | `banner.controller.js`, `banner.service.js`, `banner.model.js`, `banner.validator.js` |
 | **Variables & Functions** | camelCase | `fetchPageContent`, `activeSectionCount` |
-| **Constants & Enums** | UPPER_SNAKE_CASE | `ROLES.SUPER_ADMIN`, `SECTION_TYPES` |
+| **Constants & Enums** | UPPER_SNAKE_CASE | `PAGE_KEYS.HOME`, `SECTION_TYPES` |
 | **Feature & Module Folders** | kebab-case | `activity-logs/`, `blogs/` |
 
 ---

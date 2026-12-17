@@ -26,7 +26,8 @@ This document defines the **approved technology stack**, **architectural pattern
 | **HTTP Client** | `axios` | Centralized `axiosInstance.js` with interceptors and cookie credentials |
 | **Forms** | `react-hook-form` | Performant controlled/uncontrolled form state |
 | **Validation** | `zod` | Client-side schema validation aligned with backend Zod schemas |
-| **Animation** | `framer-motion` *(Optional)* | Use **only if required** for subtle UI/section transitions in the Figma design |
+| **Animation** | CSS transitions and keyframes | Respect reduced motion settings |
+| **Article editing** | Tiptap | Rich text and structured editorial blocks |
 | **Architecture Pattern** | Feature-Based Architecture | Self-contained feature folders (`api/`, `components/`, `hooks/`, `pages/`, `schemas/`) |
 
 ---
@@ -38,9 +39,10 @@ This document defines the **approved technology stack**, **architectural pattern
 | **Runtime** | Node.js (LTS) | Server-side JavaScript execution |
 | **Web Framework** | Express.js | Routing, middleware pipeline, REST API handlers |
 | **Database & ODM** | MongoDB + Mongoose | Document persistence, schema modeling, indexing |
-| **Authentication** | JWT + HTTP-only cookies | Stateless/session-backed access & refresh authentication |
-| **Authorization** | Custom RBAC Middleware | Role and permission enforcement at the route level |
+| **Authentication** | JWT + HTTP-only cookies | Session-backed access & refresh authentication |
+| **Authorization** | Single-admin middleware | Verify the administrator and active session |
 | **Password Hashing** | `bcrypt` | Salted cryptographic password hashing |
+| **Media** | Cloudinary | Image storage referenced by MongoDB Media IDs |
 | **File Uploads** | `multer` | Multipart form-data parsing for image/media uploads |
 | **Validation** | `zod` | Request `body`, `params`, and `query` schema validation |
 | **Security Middleware** | `helmet`, `cors`, `express-rate-limit` | HTTP security headers, origin whitelisting, and abuse throttling |
@@ -56,7 +58,7 @@ This document defines the **approved technology stack**, **architectural pattern
 | Prohibited Technology | Approved Replacement |
 | :--- | :--- |
 | **TypeScript** (`.ts`, `.tsx`, `tsconfig.json`) | JavaScript (ES Modules, `.js`, `.jsx`, `jsconfig.json`) |
-| **TanStack Query** (`@tanstack/react-query`) | Custom feature hooks (`usePages`, `useUsers`, etc.) + Axios + React Hooks / Context |
+| **TanStack Query** (`@tanstack/react-query`) | Custom feature hooks (`usePages`, `useServices`, etc.) + Axios + React Hooks / Context |
 | **Nodemailer** | None (do not add email sending without explicit stakeholder approval) |
 | **Sonner** | `shadcn/ui` Alert/Dialog/Toast primitives or inline feedback components |
 | **React Icons** (`react-icons`) | `lucide-react` |

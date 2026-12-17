@@ -89,14 +89,14 @@ State-changing authentication and protected admin requests require the configure
 | `GET` | `/api/v1/services/:slug` | Single service detail + related services | `status: "published"` |
 | `GET` | `/api/v1/blogs` | Published blog posts (supports `page`, `limit`, `category`, `search`) | `status: "published"` |
 | `GET` | `/api/v1/blogs/:slug` | Published blog article detail | `status: "published"` |
-| `GET` | `/api/v1/blogs/categories` | Active blog categories | `isActive: true` |
-| `GET` | `/api/v1/gallery` | Visible gallery items (filterable by `category`) | `isVisible: true` |
-| `GET` | `/api/v1/gallery/categories` | Active gallery categories | `isActive: true` |
-| `GET` | `/api/v1/faqs` | Visible FAQs ordered by `order` | `isVisible: true` |
-| `GET` | `/api/v1/testimonials` | Visible testimonials ordered by `order` | `isVisible: true` |
+| `GET` | `/api/v1/blogs/categories` | Active blog categories | `status: "active"` |
+| `GET` | `/api/v1/gallery` | Visible gallery items (filterable by `category`) | `status: "active"` |
+| `GET` | `/api/v1/gallery/categories` | Active gallery categories | `status: "active"` |
+| `GET` | `/api/v1/faqs` | Visible FAQs ordered by `order` | `status: "active"` |
+| `GET` | `/api/v1/testimonials` | Visible testimonials ordered by `order` | `status: "active"` |
 | `GET` | `/api/v1/settings` | Public site settings (contact info, social links, branding) | Public fields only |
-| `POST` | `/api/v1/enquiries` | Submit charter enquiry (`CharterForm`) | Zod-validated + Rate-limited |
-| `POST` | `/api/v1/contacts` | Submit contact message (`ContactForm`) | Zod-validated + Rate-limited |
+| `POST` | `/api/v1/enquiries` | Submit a charter or Contact Us enquiry | Zod-validated + Rate-limited |
+| `POST` | `/api/v1/contacts` | Submit a separate general message | Zod-validated + Rate-limited |
 
 ---
 
@@ -114,7 +114,7 @@ Protected admin routes require a JWT with an active session for the primary admi
 | **Gallery & Categories** | `/api/v1/admin/gallery`, `/api/v1/admin/gallery/categories` | CRUD, bulk creation of gallery records, and status controls |
 | **FAQs** | `/api/v1/admin/faqs` | CRUD, status, and featured controls |
 | **Testimonials** | `/api/v1/admin/testimonials` | `GET /`, `POST /`, `PATCH /:id`, `DELETE /:id` |
-| **Media Library** | `/api/v1/admin/media` | List, read, upload, batch upload, edit metadata, and replace |
+| **Media Library** | `/api/v1/admin/media` | List, read, upload, batch upload, edit metadata, replace and archive |
 | **Enquiries** | `/api/v1/admin/enquiries` | List, read, stats, CSV export, status, notes, read state, and archive |
 | **Contacts** | `/api/v1/admin/contacts` | List, read, stats, CSV export, status, notes, read state, and archive |
 | **Settings** | `/api/v1/admin/settings` | `GET /`, `GET /:group`, `PATCH /:group` |
@@ -153,7 +153,7 @@ All media routes require authentication and CSRF origin protection.
 | `GET` | `/api/v1/admin/media/:id` | Get media details |
 | `PATCH` | `/api/v1/admin/media/:id` | Update title or alt text |
 | `PATCH` | `/api/v1/admin/media/:id/replace` | Replace the stored image |
-| `DELETE` | `/api/v1/admin/media/:id` | Delete media in development only until CMS reference checks exist |
+| `DELETE` | `/api/v1/admin/media/:id` | Archive unused media. Returns 409 for referenced assets and keeps the Cloudinary file |
 
 Media list query parameters: `page`, `limit`, `search`, `folder`, and `sort` (`newest`, `oldest`, `largest`, `smallest`).
 
@@ -388,9 +388,11 @@ Public service FAQ queries require a published service. General FAQs cannot refe
 
 | Method | Endpoint | Purpose |
 | :--- | :--- | :--- |
-| `POST` | `/api/v1/enquiries` | Submit a charter enquiry with consent, Zod validation, honeypot protection, and 5 requests per 15 minutes rate limit |
+| `POST` | `/api/v1/enquiries` | Submit a charter or Contact Us enquiry with consent, Zod validation, honeypot protection, and 5 requests per 15 minutes rate limit |
 
 Public submission returns only the enquiry reference number and submission timestamp. Service selection is accepted only when the referenced Service is published.
+
+The Contact Us form uses `source: "contact"` and requires a service and message. Both travel forms supply an optional UUID `submissionId`. Identical retries with the same ID and validated payload return the original reference. A separate submission has its own ID.
 
 ### Protected Admin Enquiries
 
@@ -451,3 +453,16 @@ All admin Settings mutation APIs require authentication and CSRF origin protecti
 Supported groups: `general`, `branding`, `contact`, `office`, `social`, `header`, `footer`, `seo`, `legal`, `configuration`.
 
 Settings updates use revision-based optimistic concurrency and existing Media reference validation. Public settings exclude hidden footer links and hidden announcements. Maintenance mode is stored but no public maintenance guard is active until frontend enforcement is implemented.
+
+## 21. Navigation, indexing and subscriptions
+
+| Method | Route | Behaviour |
+| --- | --- | --- |
+| GET | `/api/v1/pages/navigation?includeHidden=true` | Published paths with navigation flags, including menu-hidden pages for routing |
+| GET | `/api/v1/sitemap.xml` | XML with published indexable pages, service and article routes and configured legal documents |
+| POST | `/api/v1/newsletters/subscribe` | Consent and email validation, five requests per 15 minutes, generic acceptance for duplicates, preserves opt-outs |
+| GET | `/api/v1/admin/newsletters` | Protected subscriber search and status filters |
+| GET | `/api/v1/admin/newsletters/export` | Protected CSV export |
+| PATCH | `/api/v1/admin/newsletters/:id/status` | Record an opt-out |
+
+Newsletter storage does not send email.

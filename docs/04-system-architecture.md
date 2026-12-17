@@ -95,7 +95,7 @@ flowchart TD
 
 ### Key Architectural Mechanisms
 
-- **Centralized Axios Client (`src/api/axiosInstance.js`)**: Configured with `baseURL` from Vite env (`VITE_API_URL`), `withCredentials: true` for HTTP-only cookies, and response interceptors for unified error normalization and 401 refresh handling (in `admin/`).
+- **Centralized Axios Client (`src/api/axiosInstance.js`)**: Configured with `baseURL` from Vite env (`VITE_API_BASE_URL`), `withCredentials: true` for HTTP-only cookies, and response interceptors for unified error normalization and 401 refresh handling (in `admin/`).
 - **Dynamic Section Rendering (`client/src/features/cms/`)**: `usePageContent` fetches structured page and section JSON; `SectionRenderer.jsx` maps each section's `type` against `sectionRegistry.js` to render the matching React component in backend-defined display order.
 - **Dynamic Section Editing (`admin/src/features/sections/`)**: `editorRegistry.js` maps each section `type` to its dedicated form editor (`HeroEditor`, `AboutEditor`, `FeaturesEditor`, `FounderEditor`, `VisionMissionEditor`, `CTAEditor`, etc.).
 
@@ -104,7 +104,7 @@ flowchart TD
 ## 4. Communication & Data Flow Patterns
 
 ### 4.1 Public Content Delivery (`client` ↔ `server`)
-1. Visitor opens a route (e.g., `/`, `/about`, `/services/:slug`).
+1. Visitor opens a route (e.g., `/`, `/about-us`, `/services/:slug`).
 2. `client` requests `/api/v1/pages/:slug` (and resource endpoints such as `/api/v1/services`, `/api/v1/banners`, `/api/v1/settings`).
 3. `server` filters strictly for published/visible records (`isPublished: true`, `isVisible: true`) and sorts by `order`.
 4. `client` renders sections via `SectionRenderer` and `sectionRegistry`.
@@ -116,10 +116,6 @@ flowchart TD
 
 ---
 
-## 5. Pending Architectural Decisions (TBD)
+## 5. Data boundaries
 
-| Decision | Options Under Consideration | Status |
-| :--- | :--- | :--- |
-| **Media Storage Backend** | Cloudinary CDN vs. persistent local `server/uploads/` disk | **TBD** |
-| **Deployment Topology** | Separate static hosting (`client`, `admin`) + Node host (`server`) vs. single VPS behind reverse proxy | **TBD** |
-| **Caching Strategy** | HTTP cache headers on public GET endpoints vs. no server cache in v1 | **TBD** |
+MongoDB stores publication flags, media references and customer records. Cloudinary stores image files. The public API filters drafts, resolves media and generates the sitemap. The admin app edits through protected endpoints. Both travel forms use Enquiries, with separate collections for Contacts and newsletter subscriptions. See the [schema notes](06-database-design.md).
