@@ -71,7 +71,7 @@ export function normalizeServiceValues(service) {
 }
 
 export function buildServicePayload(values) {
-  const { status, ...payload } = values;
+  const { status: _status, ...payload } = values;
 
   return payload;
 }

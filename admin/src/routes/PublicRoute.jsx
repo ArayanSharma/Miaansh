@@ -21,7 +21,8 @@ function getRedirectPath(from) {
     typeof pathname !== "string" ||
     !pathname.startsWith("/") ||
     pathname.startsWith("//") ||
-    /[\\\u0000-\u001F]/.test(pathname) ||
+    pathname.includes("\\") ||
+    [...pathname].some(char => char < " ") ||
     pathname === ROUTES.LOGIN ||
     pathname.startsWith(`${ROUTES.LOGIN}/`)
   ) {

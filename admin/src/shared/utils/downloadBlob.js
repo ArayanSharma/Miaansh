@@ -6,10 +6,9 @@ export const downloadBlob = (
     throw new TypeError("Invalid download data");
   }
 
-  const safeFilename = filename.replace(
-    /[\\/:*?"<>|\u0000-\u001F]/g,
-    "_"
-  );
+  const safeFilename = Array.from(filename, char =>
+    char < " " || /[\\/:*?"<>|]/.test(char) ? "_" : char
+  ).join("");
 
   const url = URL.createObjectURL(blob);
 

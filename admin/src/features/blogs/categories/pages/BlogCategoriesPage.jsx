@@ -70,7 +70,7 @@ export default function BlogCategoriesPage() {
 
     try {
       if (editor?.category) {
-        const { status, ...payload } = values;
+        const { status: _status, ...payload } = values;
 
         await blogCategoryApi.update(
           editor.category._id,

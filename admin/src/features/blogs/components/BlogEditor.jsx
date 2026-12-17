@@ -19,7 +19,8 @@ import {
 import { MediaPicker } from "@/shared/components/media/MediaPicker";
 import { mediaApi } from "@/features/media/api/mediaApi";
 
-import { ArticleLayout, LayoutPicker } from "./ArticleLayout";
+import { ArticleLayout } from "./articleLayoutExtension";
+import { LayoutPicker } from "./ArticleLayout";
 import ArticleSectionDialog from "./ArticleSectionDialog";
 import { EditorToolbar } from "./EditorToolbar";
 

@@ -58,7 +58,7 @@ export default function GalleryPage() {
 
   const handleSave = async (values) => {
     if (editor?.item) {
-      const { status, ...payload } = values;
+      const { status: _status, ...payload } = values;
 
       await galleryApi.update(editor.item._id, payload);
     } else {

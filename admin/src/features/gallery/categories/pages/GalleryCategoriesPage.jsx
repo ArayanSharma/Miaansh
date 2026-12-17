@@ -64,7 +64,7 @@ export default function GalleryCategoriesPage() {
 
     try {
       if (editor?.category) {
-        const { status, ...payload } = values;
+        const { status: _status, ...payload } = values;
 
         await categoryApi.update(
           editor.category._id,

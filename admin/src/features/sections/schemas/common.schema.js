@@ -39,7 +39,7 @@ export const linkSchema = z
   .trim()
   .max(500)
   .refine((value) => {
-    if (/[\u0000-\u001f\u007f\\]/.test(value)) {
+    if (value.includes("\\") || [...value].some(char => char < " " || char === "\u007f")) {
       return false;
     }
 
