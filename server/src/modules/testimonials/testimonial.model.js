@@ -46,7 +46,7 @@ const testimonialSchema = new mongoose.Schema(
       min: TESTIMONIAL_LIMITS.MIN_RATING,
       max: TESTIMONIAL_LIMITS.MAX_RATING,
       validate: {
-        validator: Number.isInteger,
+        validator: (value) => value == null || Number.isInteger(value),
         message: "Rating must be an integer",
       },
       default: null,

@@ -46,6 +46,7 @@ const statusHistorySchema = new mongoose.Schema(
 
 const enquirySchema = new mongoose.Schema(
   {
+    submissionKey: { type: String, select: false, immutable: true, unique: true, sparse: true },
     referenceNumber: { type: String, required: true, unique: true, immutable: true },
     name: { type: String, required: true, trim: true, maxlength: ENQUIRY_LIMITS.MAX_NAME },
     email: { type: String, required: true, lowercase: true, trim: true, maxlength: ENQUIRY_LIMITS.MAX_EMAIL },
@@ -66,7 +67,7 @@ const enquirySchema = new mongoose.Schema(
       type: Number,
       min: 1,
       max: ENQUIRY_LIMITS.MAX_PASSENGERS,
-      validate: Number.isInteger,
+      validate: (value) => value == null || Number.isInteger(value),
       default: null,
     },
     message: { type: String, trim: true, maxlength: ENQUIRY_LIMITS.MAX_MESSAGE, default: "" },

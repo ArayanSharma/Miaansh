@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { Enquiry } from "./enquiry.model.js";
 import { Service } from "../services/service.model.js";
 import { SERVICE_STATUS } from "../services/service.constants.js";
@@ -12,7 +13,11 @@ import {
 } from "./enquiry.utils.js";
 
 export const createEnquiry = async (data) => {
-  const { website, ...payload } = data;
+  const { website, submissionId, ...payload } = data;
+  // A retry of the same validated submission must return the original receipt.
+  const submissionKey = submissionId
+    ? createHash("sha256").update(JSON.stringify([submissionId, payload])).digest("hex")
+    : undefined;
 
   let serviceTitle = "";
 
@@ -34,6 +39,7 @@ export const createEnquiry = async (data) => {
       const now = new Date();
       const enquiry = await Enquiry.create({
         ...payload,
+        submissionKey,
         referenceNumber: generateReferenceNumber(),
         serviceTitle,
         status: ENQUIRY_STATUS.NEW,
@@ -53,6 +59,11 @@ export const createEnquiry = async (data) => {
         submittedAt: enquiry.createdAt,
       };
     } catch (error) {
+      if (submissionKey && error.code === 11000 && error.keyPattern?.submissionKey) {
+        const original = await Enquiry.findOne({ submissionKey }).select("referenceNumber createdAt").lean();
+        if (original) return { referenceNumber: original.referenceNumber, submittedAt: original.createdAt };
+      }
+
       const isReferenceCollision =
         error.code === 11000 && error.keyPattern?.referenceNumber;
 

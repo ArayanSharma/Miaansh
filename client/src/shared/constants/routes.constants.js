@@ -27,5 +27,11 @@ export const ROUTES = Object.freeze({
 export const getServicePath = (slug) =>
   `/services/${encodeURIComponent(slug)}`;
 
+export function serviceEnquiryPath(href, slug) {
+  return slug && href === ROUTES.REQUEST_CHARTER
+    ? href + "?service=" + encodeURIComponent(slug)
+    : href;
+}
+
 export const getBlogPath = (slug) =>
   `/blogs/${encodeURIComponent(slug)}`;

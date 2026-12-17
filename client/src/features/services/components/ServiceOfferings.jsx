@@ -1,5 +1,6 @@
 import { ArrowRight, Check } from "lucide-react";
-import { Link } from "react-router-dom";
+import { serviceEnquiryPath } from "@/shared/constants/routes.constants";
+import { Link, useParams } from "react-router-dom";
 import OptimizedImage from "@/shared/components/OptimizedImage";
 import { getFeatureIcon } from "@/shared/constants/featureIcons";
 
@@ -13,6 +14,7 @@ function Intro({ content }) {
 }
 
 export function ServiceOptionsSection({ content }) {
+  const { slug } = useParams();
   return (
     <section>
       <Intro content={content} />
@@ -27,7 +29,7 @@ export function ServiceOptionsSection({ content }) {
                 <p className="text-sm text-home-muted">{item.description}</p>
               </div>
               {item.href && (
-                <Link to={item.href} aria-label={item.linkLabel || item.title}
+                <Link to={serviceEnquiryPath(item.href, slug)} aria-label={item.linkLabel || item.title}
                   className="flex min-h-11 min-w-11 items-center justify-center rounded-full bg-home-coral px-3 text-sm text-white after:absolute after:inset-0 group-hover:bg-home-teal">
                   {item.linkLabel}<ArrowRight size={20} />
                 </Link>

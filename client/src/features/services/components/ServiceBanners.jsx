@@ -1,15 +1,17 @@
 import { ChevronRight } from "lucide-react";
-import { Link } from "react-router-dom";
+import { serviceEnquiryPath } from "@/shared/constants/routes.constants";
+import { Link, useParams } from "react-router-dom";
 import CTAButton from "@/shared/components/CTAButton";
 import OptimizedImage from "@/shared/components/OptimizedImage";
 import { usePublicPagePath } from "@/features/cms/hooks/useAboutPath";
 
 function Actions({ buttons }) {
+  const { slug } = useParams();
   if (!buttons?.length) return null;
   return (
     <div className="flex flex-wrap gap-3">
       {buttons.map((button, index) => (
-        <CTAButton key={index} button={button} variant={button.variant === "primary" ? "white" : button.variant} />
+        <CTAButton key={index} button={{ ...button, href: serviceEnquiryPath(button.href, slug) }} variant={button.variant === "primary" ? "white" : button.variant} />
       ))}
     </div>
   );

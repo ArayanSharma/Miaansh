@@ -1,10 +1,10 @@
-import { useId, useRef, useState } from "react";
+import { Link, useLocation } from "react-router-dom";
+import { useEffect, useId, useRef, useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { ArrowRight, ArrowUpRight, CalendarDays, ChevronDown, Mail, MapPin, MessageCircle, Phone, UserRound, Users } from "lucide-react";
 
-import { usePublicResource } from "@/shared/hooks/usePublicResource";
-import { getServiceOptions } from "@/features/services/api/serviceApi";
+import { useDirectory } from "@/features/services/hooks/useServices";
 import { getErrorMessage } from "@/shared/utils/getErrorMessage";
 import { submitEnquiry } from "../api/enquiryApi";
 import { enquirySchema, todayInIndia } from "../schemas/enquirySchema";
@@ -86,13 +86,22 @@ export default function CharterForm({ content, contactSchema, consent }) {
   const defaults = contact ? CONTACT_DEFAULTS : DEFAULTS;
   const SubmitIcon = contact ? ArrowUpRight : ArrowRight;
   const id = useId();
-  const services = usePublicResource(getServiceOptions);
+  const services = useDirectory();
+  const { search } = useLocation();
+  const slug = new URLSearchParams(search).get("service");
+  const request = useRef(null);
   const [reference, setReference] = useState(null);
   const submitting = useRef(false);
-  const { register, handleSubmit, reset, setError, formState: { isSubmitting, errors } } = useForm({
+  const { register, handleSubmit, reset, setError, setValue, formState: { isSubmitting, errors } } = useForm({
     defaultValues: defaults,
     resolver: zodResolver(contactSchema || enquirySchema),
   });
+
+  useEffect(() => {
+    if (!slug || !services.data) return;
+    const selected = services.data.find(service => service.slug === slug);
+    setValue("service", selected?._id || "");
+  }, [slug, services.data, setValue]);
 
   const submit = async (values) => {
     if (submitting.current) return;
@@ -103,7 +112,12 @@ export default function CharterForm({ content, contactSchema, consent }) {
     }
     submitting.current = true;
     try {
-      const result = await submitEnquiry(values, contact ? "contact" : "home");
+      const payload = JSON.stringify(values);
+      if (request.current?.payload !== payload) {
+        request.current = { payload, id: crypto.randomUUID?.() };
+      }
+      const result = await submitEnquiry(values, contact ? "contact" : "home", request.current.id);
+      request.current = null;
       reset();
       setReference(result.referenceNumber);
     } catch (error) {
@@ -149,6 +163,7 @@ export default function CharterForm({ content, contactSchema, consent }) {
             aria-describedby={errors.consentAccepted ? `${id}-consent-error` : undefined} />
           {consent || content.privacyText || "I consent to being contacted about this charter enquiry."}
         </label>
+        {!contact && <Link className="text-sm underline" to="/privacy-policy" target="_blank" rel="noopener noreferrer">Privacy Policy</Link>}
         {errors.consentAccepted && <p id={`${id}-consent-error`} className="mt-1 text-sm text-[#a5192b]">{errors.consentAccepted.message}</p>}
         {errors.root?.server && <p role="alert" className="mt-3 text-sm text-[#a5192b]">{errors.root.server.message}</p>}
         <button type="submit" disabled={isSubmitting || (contact && !services.data?.length)} className="mt-5 flex min-h-14 w-full items-center justify-center gap-3 rounded-full bg-home-coral px-5 font-bold text-home-heading transition-colors hover:bg-[#ff6671] disabled:opacity-70 motion-reduce:transition-none">

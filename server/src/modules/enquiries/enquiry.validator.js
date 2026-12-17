@@ -35,6 +35,7 @@ const getToday = () => {
 };
 
 export const createEnquirySchema = z.object({
+  submissionId: z.string().uuid().optional(),
   name: z.string().trim().min(2).max(ENQUIRY_LIMITS.MAX_NAME),
   email: z.string().trim().email().max(ENQUIRY_LIMITS.MAX_EMAIL).toLowerCase(),
   phone: phoneSchema,
