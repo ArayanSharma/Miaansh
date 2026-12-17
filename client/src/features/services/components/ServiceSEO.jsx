@@ -1,5 +1,5 @@
 import SEO from "@/shared/components/SEO";
-import { usePublicPagePath } from "@/features/cms/hooks/useAboutPath";
+import { usePublicPagePath } from "@/features/cms/hooks/usePublicPagePath";
 import { APP_CONFIG } from "@/shared/constants/app.constants";
 import { getServicePath } from "@/shared/constants/routes.constants";
 

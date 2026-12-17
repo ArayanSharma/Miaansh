@@ -1,5 +1,5 @@
 import { useContext } from "react";
-import { PagePathsContext } from "@/features/cms/hooks/useAboutPath";
+import { PagePathsContext } from "@/features/cms/hooks/usePublicPagePath";
 
 const labels = {
   home: "Home",

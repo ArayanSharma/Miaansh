@@ -3,7 +3,7 @@ import { Link, NavLink, useLocation } from "react-router-dom";
 import { Menu } from "lucide-react";
 
 import { Sheet, SheetClose, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
-import { PagePathsContext, usePublicPagePath } from "@/features/cms/hooks/useAboutPath";
+import { PagePathsContext, usePublicPagePath } from "@/features/cms/hooks/usePublicPagePath";
 import { ROUTES } from "@/shared/constants/routes.constants";
 import ServicesMenu from "./ServicesMenu";
 import SiteLogo from "./SiteLogo";

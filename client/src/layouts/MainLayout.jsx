@@ -2,7 +2,7 @@ import { getServiceOptions } from "@/features/services/api/serviceApi";
 import { DirectoryContext } from "@/features/services/hooks/useServices";
 import { useSettings } from "@/features/settings/hooks/useSettings";
 import { getNavigation } from "@/features/cms/api/pageApi";
-import { PagePathsContext } from "@/features/cms/hooks/useAboutPath";
+import { PagePathsContext } from "@/features/cms/hooks/usePublicPagePath";
 import { usePublicResource } from "@/shared/hooks/usePublicResource";
 import { ROUTES } from "@/shared/constants/routes.constants";
 import Header from "./components/Header";

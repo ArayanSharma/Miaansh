@@ -1,7 +1,5 @@
-import { Navigate, useParams } from "react-router-dom";
-import { usePageContent } from "@/features/cms/hooks/usePageContent";
-import { usePublicPagePath } from "@/features/cms/hooks/useAboutPath";
-import { ROUTES } from "@/shared/constants/routes.constants";
+import { Navigate } from "react-router-dom";
+import { useRoutedPage } from "@/features/cms/hooks/usePublicPagePath";
 import SEO from "@/shared/components/SEO";
 import GalleryCTASection from "../components/sections/GalleryCTASection";
 import ErrorState from "@/shared/components/ErrorState";
@@ -11,14 +9,10 @@ import GalleryHeroSection from "../components/sections/GalleryHeroSection";
 import GalleryCollectionSection from "../components/sections/GalleryCollectionSection";
 
 export default function GalleryPage({ resolved }) {
-  const { slug } = useParams();
-  const { path, loading: navigationLoading } = usePublicPagePath("gallery");
-  const redirect = !slug && path !== ROUTES.GALLERY;
-  const resource = usePageContent(redirect || resolved ? null : slug ?? "gallery");
-  const { data: page, loading, error, retry } = resolved ?? resource;
+  const { data: page, loading, error, retry, redirect } = useRoutedPage("gallery", resolved);
 
-  if (redirect) return <Navigate to={path} replace />;
-  if (loading || (!slug && navigationLoading && error?.response?.status === 404)) {
+  if (redirect) return <Navigate to={redirect} replace />;
+  if (loading) {
     return <main><Container role="status" aria-label="Loading gallery" className="my-12 h-[50vh] rounded-3xl bg-slate-100 motion-safe:animate-pulse" /></main>;
   }
   if (error && error.response?.status !== 404) {

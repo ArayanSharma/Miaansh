@@ -3,7 +3,7 @@ import { serviceEnquiryPath } from "@/shared/constants/routes.constants";
 import { Link, useParams } from "react-router-dom";
 import CTAButton from "@/shared/components/CTAButton";
 import OptimizedImage from "@/shared/components/OptimizedImage";
-import { usePublicPagePath } from "@/features/cms/hooks/useAboutPath";
+import { usePublicPagePath } from "@/features/cms/hooks/usePublicPagePath";
 
 function Actions({ buttons }) {
   const { slug } = useParams();

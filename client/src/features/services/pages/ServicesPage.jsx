@@ -1,9 +1,7 @@
-import { Navigate, useParams } from "react-router-dom";
+import { Navigate } from "react-router-dom";
 
-import { usePageContent } from "@/features/cms/hooks/usePageContent";
-import { usePublicPagePath } from "@/features/cms/hooks/useAboutPath";
+import { useRoutedPage } from "@/features/cms/hooks/usePublicPagePath";
 import SectionRenderer from "@/features/cms/components/SectionRenderer";
-import { ROUTES } from "@/shared/constants/routes.constants";
 import SEO from "@/shared/components/SEO";
 import Loader from "@/shared/components/Loader";
 import ErrorState from "@/shared/components/ErrorState";
@@ -20,14 +18,11 @@ const REGISTRY = {
   cta: ServicesCTASection,
 };
 
-export default function ServicesPage() {
-  const { slug } = useParams();
-  const { path, loading: navigationLoading } = usePublicPagePath("services");
-  const redirect = !slug && path !== ROUTES.SERVICES;
-  const { data: page, loading, error, retry } = usePageContent(redirect ? null : slug ?? "services");
+export default function ServicesPage({ resolved }) {
+  const { data: page, loading, error, retry, redirect } = useRoutedPage("services", resolved);
 
-  if (redirect) return <Navigate to={path} replace />;
-  if (loading || (!slug && navigationLoading && error?.response?.status === 404)) {
+  if (redirect) return <Navigate to={redirect} replace />;
+  if (loading) {
     return <main><Container className="py-12"><Loader>Loading services…</Loader></Container></main>;
   }
   if (error && error.response?.status !== 404) {
