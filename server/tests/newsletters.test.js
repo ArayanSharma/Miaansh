@@ -35,7 +35,7 @@ test("public sign-up throttles requests and subscriber records require authentic
   app.use(express.json());
   app.use("/admin", adminNewsletter);
   app.use(publicNewsletter);
-  app.use((error, req, res, next) => res.sendStatus(error.statusCode || 500));
+  app.use((error, req, res, _next) => res.sendStatus(error.statusCode || 500));
   const server = app.listen(0, "127.0.0.1");
   await new Promise(resolve => server.once("listening", resolve));
   t.after(() => server.close());

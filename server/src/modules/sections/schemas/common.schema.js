@@ -8,7 +8,9 @@ export const descriptionSchema = z.string().trim().max(5000).default("");
 export const imageSchema = objectIdSchema.nullable().default(null);
 
 export const linkSchema = z.string().trim().max(500).refine((value) => {
-  if (value.startsWith("/") && !value.startsWith("//") && !value.includes("\\") && !/[\u0000-\u001F\u007F]/.test(value)) return true;
+  if (value.startsWith("/") && !value.startsWith("//")) {
+    return !value.includes("\\") && ![...value].some(char => char < " " || char === "\u007f");
+  }
   try {
     const url = new URL(value);
     return url.protocol === "https:" && !url.username && !url.password;

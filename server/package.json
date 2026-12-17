@@ -13,7 +13,8 @@
     "seed:services": "node src/seeds/services.seed.js",
     "seed:blog-categories": "node src/seeds/blogCategories.seed.js",
     "seed:gallery-categories": "node src/seeds/galleryCategories.seed.js",
-    "seed:settings": "node src/seeds/settings.seed.js"
+    "seed:settings": "node src/seeds/settings.seed.js",
+    "lint": "eslint src tests"
   },
   "keywords": [],
   "author": "",
@@ -34,5 +35,10 @@
     "multer": "^2.5.0",
     "sanitize-html": "^2.18.2",
     "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "eslint": "^10.17.0",
+    "globals": "^17.15.0"
   }
 }
