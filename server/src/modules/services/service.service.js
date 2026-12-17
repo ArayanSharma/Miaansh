@@ -24,6 +24,10 @@ const populateServiceMedia = (query) => {
     .populate("applications.items.image", MEDIA_FIELDS)
     .populate("benefits.items.image", MEDIA_FIELDS)
     .populate("gallery.images", MEDIA_FIELDS)
+    .populate("highlights.items.image", MEDIA_FIELDS)
+    .populate("options.items.image", MEDIA_FIELDS)
+    .populate("process.items.image", MEDIA_FIELDS)
+    .populate("cta.mobileImage", MEDIA_FIELDS)
     .populate("cta.backgroundImage", MEDIA_FIELDS)
     .populate("seo.ogImage", MEDIA_FIELDS);
 };
@@ -348,6 +352,9 @@ export const getPublicServiceBySlug = async (slug) => {
   const sectionKeys = [
     "banner",
     "overview",
+    "highlights",
+    "options",
+    "process",
     "applications",
     "benefits",
     "gallery",
@@ -357,8 +364,15 @@ export const getPublicServiceBySlug = async (slug) => {
   for (const key of sectionKeys) {
     if (!service[key]?.isVisible) {
       delete service[key];
+    } else if (service[key].items) {
+      service[key].items = service[key].items.filter(item => item.isVisible !== false);
     }
   }
 
+  if (service.faqSettings?.isVisible === false) service.faqSettings = { isVisible: false };
   return service;
 };
+
+export const getIndexableServices = () => Service.find({
+  status: SERVICE_STATUS.PUBLISHED, "seo.noIndex": { $ne: true },
+}).select("slug updatedAt").lean();

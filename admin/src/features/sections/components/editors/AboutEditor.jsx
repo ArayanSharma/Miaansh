@@ -14,8 +14,18 @@ import { ButtonsField } from "../fields/ButtonsField";
 
 import { MultipleImagesField } from "../fields/MultipleImagesField";
 
-export function AboutEditor({ disabled }) {
+export function AboutEditor({ disabled, pageKey, sectionKey }) {
   const { watch, setValue } = useFormContext();
+
+  if (pageKey === "contact") {
+    return (
+      <div className="space-y-5">
+        <SectionFields disabled={disabled} />
+        {sectionKey !== "office-location" && <ImageField name="content.image" label="Section image" disabled={disabled} />}
+        <p className="text-sm text-muted-foreground">Manage contact details, map and social links in Settings.</p>
+      </div>
+    );
+  }
 
   const highlights = watch("content.highlights") || [];
 

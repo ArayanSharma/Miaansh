@@ -13,6 +13,10 @@ export const SERVICE_TABS = [
   { value: "general", label: "General" },
   { value: "banner", label: "Hero Banner" },
   { value: "overview", label: "Overview" },
+  { value: "highlights", label: "Key Highlights" },
+  { value: "options", label: "Service Options" },
+  { value: "process", label: "How It Works" },
+  { value: "faqSettings", label: "FAQs" },
   { value: "applications", label: "Applications" },
   { value: "benefits", label: "Benefits" },
   { value: "gallery", label: "Gallery" },
@@ -42,8 +46,20 @@ export const SERVICE_DEFAULT_VALUES = {
     heading: "",
     description: "",
     image: null,
+    label: "Our Service",
     secondaryImage: null,
     isVisible: false,
+  },
+
+  highlights: { heading: "", description: "", items: [], isVisible: false },
+  options: { heading: "", description: "", items: [], isVisible: false },
+  process: { heading: "", description: "", items: [], isVisible: false },
+  faqSettings: {
+    heading: "Frequently Asked Questions",
+    description: "",
+    isVisible: true,
+    openFirst: true,
+    includeGeneral: false,
   },
 
   applications: {
@@ -69,6 +85,7 @@ export const SERVICE_DEFAULT_VALUES = {
   cta: {
     heading: "",
     description: "",
+    mobileImage: null,
     backgroundImage: null,
     buttons: [],
     isVisible: false,

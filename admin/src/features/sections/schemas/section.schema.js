@@ -158,6 +158,9 @@ export const formSectionSchema = z.object({
 
   image: imageSchema,
 
+  panelHeading: z.string().trim().max(200).optional(),
+  panelDescription: z.string().trim().max(1000).optional(),
+  formDescription: z.string().trim().max(500).optional(),
   submitButtonText: z
     .string()
     .trim()
@@ -173,3 +176,11 @@ export const formSectionSchema = z.object({
 
   privacyText: z.string().trim().max(500).default(""),
 });
+
+export const newsletterSchema = z.object({
+  ...baseContentFields,
+  image: imageSchema,
+  placeholder: z.string().trim().min(1).max(120),
+  submitButtonText: z.string().trim().min(1).max(80),
+  privacyText: z.string().trim().max(500).default(""),
+}).strict();

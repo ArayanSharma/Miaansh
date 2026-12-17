@@ -232,6 +232,16 @@ export const DEFAULT_SECTIONS = {
       },
     },
     {
+      sectionKey: "newsletter", name: "Newsletter", type: T.NEWSLETTER,
+      content: {
+        heading: "Aviation Insights. Delivered to Your Inbox.",
+        description: "Receive occasional aviation updates, travel inspiration, informative articles and insights from Miaansh Aviation.",
+        placeholder: "Enter your email address",
+        submitButtonText: "Subscribe",
+        privacyText: "We store your email for aviation updates. You can request removal through Contact Us.",
+      },
+    },
+    {
       sectionKey: "cta", name: "Call to Action", type: T.CTA,
       content: {
         heading: "Inspired by the Possibilities? Let's Plan Your Next Journey.",
@@ -244,8 +254,51 @@ export const DEFAULT_SECTIONS = {
     },
   ],
   [P.CONTACT]: [
-    { sectionKey: "introduction", name: "Contact Introduction", type: T.ABOUT, content: { heading: "Get in Touch" } },
-    { sectionKey: "enquiry", name: "Contact Enquiry Form", type: T.ENQUIRY, content: { heading: "Contact Us", submitButtonText: "Send Message" } },
+    {
+      sectionKey: "introduction", name: "Contact Information", type: T.ABOUT,
+      content: {
+        heading: "Let's Find the Right Way to Connect.",
+        description: "Whether you have a question about our aviation services, require a personalised quotation or wish to discuss a business opportunity, we look forward to hearing from you.",
+      },
+    },
+    {
+      sectionKey: "enquiry", name: "Contact Enquiry Form", type: T.ENQUIRY,
+      content: {
+        heading: "Your Plans. Our Personalised Approach.",
+        description: "Every aviation experience begins with understanding your requirements. Share your details with us, and our team will help you explore suitable arrangements based on your preferences and travel plans.",
+        panelHeading: "Let's Plan Something Extraordinary.",
+        panelDescription: "From private charters to special celebrations and business travel, we are here to understand your aviation requirements.",
+        subheading: "Send Us an Enquiry",
+        formDescription: "Please fill in the details below, and our team will get in touch with you.",
+        submitButtonText: "Submit Enquiry",
+        privacyText: "Your information will be used to respond to your enquiry.",
+      },
+    },
+    {
+      sectionKey: "office-location", name: "Office Location", type: T.ABOUT,
+      content: {
+        heading: "Connect with Us, Wherever Your Journey Begins.",
+        description: "Visit our office or connect with our team to discuss your aviation requirements, explore available services and plan your next journey.",
+      },
+    },
+    {
+      sectionKey: "social-connect", name: "Social Media", type: T.ABOUT,
+      content: {
+        heading: "Beyond the Journey. Stay Inspired.",
+        description: "Follow Miaansh Aviation for aviation insights, memorable experiences, service updates and inspiring perspectives from the world of private aviation.",
+      },
+    },
+    {
+      sectionKey: "cta", name: "Call to Action", type: T.CTA,
+      content: {
+        heading: "Let's Take Your Plans Beyond the Ordinary.",
+        description: "Whether it is an important business journey, a memorable celebration or a personalised travel experience, connect with our team to explore the possibilities of private aviation.",
+        buttons: [
+          { label: "Request a Helicopter Charter", href: "/request-charter", variant: "primary" },
+          { label: "Contact Our Team", href: "/contact-us#contact-enquiry", variant: "outline" },
+        ],
+      },
+    },
   ],
   [P.REQUEST_CHARTER]: [{ sectionKey: "charter-form", name: "Charter Enquiry Form", type: T.ENQUIRY, content: { heading: "Request a Charter", submitButtonText: "Submit Enquiry" } }],
 };

@@ -52,6 +52,15 @@ export const officeSettingsSchema = partialGroup(z.object({
   address: text(1000), city: text(100), state: text(100),
   country: text(100), postalCode: text(20),
   businessHours: text(500), mapUrl: httpsUrl(2000),
+  mapEmbedUrl: httpsUrl(3000).refine((value) => {
+    if (!value) return true;
+    try {
+      const url = new URL(value);
+      return url.origin === "https://www.google.com" && url.pathname === "/maps/embed" && url.searchParams.has("pb");
+    } catch {
+      return false;
+    }
+  }, "Enter a Google Maps embed URL from Share > Embed a map"),
 }));
 
 export const socialSettingsSchema = partialGroup(z.object({
@@ -85,6 +94,7 @@ export const seoSettingsSchema = partialGroup(z.object({
 }));
 
 export const legalSettingsSchema = partialGroup(z.object({
+  privacyPolicyUrl: httpsUrl(2000),
   privacyPolicy: text(SETTINGS_LIMITS.MAX_LEGAL_CONTENT),
   termsAndConditions: text(SETTINGS_LIMITS.MAX_LEGAL_CONTENT),
 }));

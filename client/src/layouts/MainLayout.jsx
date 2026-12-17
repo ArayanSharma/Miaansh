@@ -1,3 +1,5 @@
+import { useState } from "react";
+import { DirectoryContext, useServices } from "@/features/services/hooks/useServices";
 import { useSettings } from "@/features/settings/hooks/useSettings";
 import { getNavigation } from "@/features/cms/api/pageApi";
 import { PagePathsContext } from "@/features/cms/hooks/useAboutPath";
@@ -7,6 +9,8 @@ import Header from "./components/Header";
 import Footer from "./components/Footer";
 
 export default function MainLayout({ children }) {
+  const [enabled, activate] = useState(false);
+  const resource = useServices({ all: true, enabled });
   const settings = useSettings();
 
   const navigation = usePublicResource(getNavigation);
@@ -19,8 +23,10 @@ export default function MainLayout({ children }) {
 
   return (
     <PagePathsContext.Provider value={{ paths, galleryVisible, loading: navigation.loading }}>
-      <Header logoSrc={settings?.branding?.logo?.url} settings={settings?.header} />
-      {children}
+      <DirectoryContext.Provider value={{ activate, resource }}>
+        <Header logoSrc={settings?.branding?.logo?.url} settings={settings?.header} />
+        {children}
+      </DirectoryContext.Provider>
       <Footer
         logoSrc={settings?.branding?.footerLogo?.url}
         socialLinks={settings?.social}

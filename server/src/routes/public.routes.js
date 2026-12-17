@@ -1,3 +1,4 @@
+import { publicNewsletter } from "../modules/newsletters/newsletter.routes.js";
 import { Router } from "express";
 import pagePublicRoutes from "../modules/pages/page.public.routes.js";
 import sectionPublicRoutes from "../modules/sections/section.public.routes.js";
@@ -21,6 +22,7 @@ router.use("/gallery", galleryPublicRoutes);
 router.use("/blogs", blogPublicRoutes);
 router.use("/testimonials", testimonialPublicRoutes);
 router.use("/faqs", faqPublicRoutes);
+router.use("/newsletters", publicNewsletter);
 router.use("/enquiries", enquiryPublicRoutes);
 router.use("/contacts", contactPublicRoutes);
 router.use("/settings", settingsPublicRoutes);

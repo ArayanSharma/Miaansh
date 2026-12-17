@@ -10,6 +10,8 @@ import { SubmitButton } from "@/shared/components/SubmitButton";
 import { getErrorMessage } from "@/shared/utils/getErrorMessage";
 import { applyValidationErrors } from "@/shared/utils/getValidationErrors";
 
+import { TextField } from "@/features/sections/components/fields/TextField";
+import { VisibilityField } from "./fields/VisibilityField";
 import { GeneralFields } from "./fields/GeneralFields";
 import { BannerFields } from "./fields/BannerFields";
 import { OverviewFields } from "./fields/OverviewFields";
@@ -36,6 +38,10 @@ const FIELD_TAB_MAP = {
   thumbnail: "general",
   banner: "banner",
   overview: "overview",
+  highlights: "highlights",
+  options: "options",
+  process: "process",
+  faqSettings: "faqSettings",
   applications: "applications",
   benefits: "benefits",
   gallery: "gallery",
@@ -100,6 +106,23 @@ export function ServiceForm({
 
       case "overview":
         return <OverviewFields {...props} />;
+
+      case "highlights":
+      case "options":
+      case "process":
+        return <FeatureItemsFields key={activeTab} name={activeTab} label={SERVICE_TABS.find(tab => tab.value === activeTab).label} {...props} />;
+
+      case "faqSettings":
+        return (
+          <div className="space-y-5">
+            <VisibilityField name="faqSettings.isVisible" {...props} />
+            <TextField name="faqSettings.heading" label="FAQ heading" {...props} />
+            <TextField name="faqSettings.description" label="Introduction" multiline {...props} />
+            <label className="block"><input type="checkbox" {...methods.register("faqSettings.openFirst")} /> Expand first question</label>
+            <label className="block"><input type="checkbox" {...methods.register("faqSettings.includeGeneral")} /> Include general questions</label>
+            <a className="text-teal-800 underline" href="/faqs" target="_blank" rel="noopener noreferrer">Manage and assign FAQs</a>
+          </div>
+        );
 
       case "applications":
         return (

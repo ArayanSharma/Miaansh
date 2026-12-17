@@ -64,6 +64,7 @@ const overviewSchema = new Schema(
     heading: { type: String, trim: true, maxlength: 200, default: "" },
     description: { type: String, trim: true, maxlength: 10000, default: "" },
     image: mediaReference(),
+    label: { type: String, maxlength: 80 },
     secondaryImage: mediaReference(),
     isVisible: { type: Boolean, default: true },
   },
@@ -79,6 +80,9 @@ const featureItemSchema = new Schema(
       maxlength: 150,
     },
     description: { type: String, trim: true, maxlength: 1000, default: "" },
+    isVisible: { type: Boolean, default: true },
+    href: { type: String, maxlength: 500 },
+    linkLabel: { type: String, maxlength: 80 },
     icon: {
       type: String,
       enum: ALLOWED_FEATURE_ICONS,
@@ -112,6 +116,7 @@ const ctaSchema = new Schema(
   {
     heading: { type: String, trim: true, maxlength: 200, default: "" },
     description: { type: String, trim: true, maxlength: 2000, default: "" },
+    mobileImage: mediaReference(),
     backgroundImage: mediaReference(),
     buttons: { type: [buttonSchema], default: [] },
     isVisible: { type: Boolean, default: true },
@@ -156,6 +161,16 @@ const serviceSchema = new Schema(
     thumbnail: mediaReference(),
     banner: { type: bannerSchema, default: () => ({}) },
     overview: { type: overviewSchema, default: () => ({}) },
+    highlights: featureSectionSchema,
+    options: featureSectionSchema,
+    process: featureSectionSchema,
+    faqSettings: {
+      heading: { type: String, maxlength: 200 },
+      description: { type: String, maxlength: 5000 },
+      includeGeneral: Boolean,
+      openFirst: Boolean,
+      isVisible: Boolean,
+    },
     applications: {
       type: featureSectionSchema,
       default: () => ({ heading: "Charter Applications" }),

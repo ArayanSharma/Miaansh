@@ -28,6 +28,7 @@ const EditBlogPage = lazy(() => import("@/features/blogs/pages/EditBlogPage"));
 const BlogCategoriesPage = lazy(() => import("@/features/blogs/categories/pages/BlogCategoriesPage"));
 const TestimonialsPage = lazy(() => import("@/features/testimonials/pages/TestimonialsPage"));
 const FaqsPage = lazy(() => import("@/features/faqs/pages/FaqsPage"));
+const NewslettersPage = lazy(() => import("@/features/newsletters/pages/NewslettersPage"));
 const EnquiriesPage = lazy(() => import("@/features/enquiries/pages/EnquiriesPage"));
 const EnquiryDetailsPage = lazy(() => import("@/features/enquiries/pages/EnquiryDetailsPage"));
 const ContactsPage = lazy(() => import("@/features/contacts/pages/ContactsPage"));
@@ -137,6 +138,7 @@ export default function AppRoutes() {
             element={<FaqsPage />}
           />
 
+          <Route path={ROUTES.NEWSLETTERS} element={<NewslettersPage />} />
           <Route
             path={ROUTES.ENQUIRIES}
             element={<EnquiriesPage />}

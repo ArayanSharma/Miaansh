@@ -17,6 +17,8 @@ const bannerSchema = z.object({
   subheading: z.string().trim().max(500).optional(),
   image: objectIdSchema.nullable().optional(),
   secondaryImage: objectIdSchema.nullable().optional(),
+  eyebrow: z.string().trim().max(80).optional(),
+  helpEyebrow: z.string().trim().max(80).optional(),
   caption: z.string().trim().max(100).optional(),
   mobileImage: objectIdSchema.nullable().optional(),
   buttons: z.array(buttonSchema).max(3).optional(),

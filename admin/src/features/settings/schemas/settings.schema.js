@@ -83,6 +83,15 @@ export const officeSchema = z.object({
   postalCode: text(20),
   businessHours: text(500),
   mapUrl: optionalHttpsUrl(2000),
+  mapEmbedUrl: optionalHttpsUrl(3000).refine((value) => {
+    if (!value) return true;
+    try {
+      const url = new URL(value);
+      return url.origin === "https://www.google.com" && url.pathname === "/maps/embed" && url.searchParams.has("pb");
+    } catch {
+      return false;
+    }
+  }, "Enter a Google Maps embed URL from Share > Embed a map"),
 }).strict();
 
 export const socialSchema = z.object({
@@ -128,6 +137,7 @@ export const seoSchema = z.object({
 }).strict();
 
 export const legalSchema = z.object({
+  privacyPolicyUrl: optionalHttpsUrl(2000),
   privacyPolicy: text(50000),
   termsAndConditions: text(50000),
 }).strict();

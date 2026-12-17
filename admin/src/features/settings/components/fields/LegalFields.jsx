@@ -20,6 +20,13 @@ export function LegalFields({ disabled }) {
       </div>
 
       <TextField
+        name="privacyPolicyUrl"
+        label="Approved privacy policy URL (optional)"
+        placeholder="https://..."
+        disabled={disabled}
+      />
+
+      <TextField
         name="privacyPolicy"
         label="Privacy Policy"
         multiline

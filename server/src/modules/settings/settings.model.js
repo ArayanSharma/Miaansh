@@ -36,7 +36,7 @@ const contactSchema = new Schema({
 const officeSchema = new Schema({
   address: textField(1000), city: textField(100), state: textField(100),
   country: textField(100, "India"), postalCode: textField(20),
-  businessHours: textField(500), mapUrl: textField(2000),
+  businessHours: textField(500), mapUrl: textField(2000), mapEmbedUrl: textField(3000),
 }, { _id: false });
 
 const socialSchema = new Schema({
@@ -74,6 +74,7 @@ const seoSchema = new Schema({
 }, { _id: false });
 
 const legalSchema = new Schema({
+  privacyPolicyUrl: textField(2000),
   privacyPolicy: textField(SETTINGS_LIMITS.MAX_LEGAL_CONTENT),
   termsAndConditions: textField(SETTINGS_LIMITS.MAX_LEGAL_CONTENT),
   lastUpdatedAt: { type: Date, default: null },

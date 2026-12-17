@@ -246,3 +246,49 @@ aside ::-webkit-scrollbar-thumb {
 }
 
 
+
+.blog-editor [data-layout] > li {
+  margin-block: .75rem;
+  padding: .75rem;
+  border: 1px solid #cbd5e1;
+  border-left: 4px solid #034b5c;
+  border-radius: .5rem;
+}
+.blog-editor [data-layout] > li > p:first-child {
+  font-weight: 700;
+}
+.blog-editor [data-layout] > li > img {
+  max-width: min(100%, 260px);
+}
+
+.blog-editor ul[data-layout="featureGrid"] {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
+  gap: 1rem;
+  padding: 0;
+  list-style: none;
+}
+.blog-editor ul[data-layout="featureGrid"] > li {
+  min-width: 0;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.blog-editor ul[data-layout="imageCards"] {
+  list-style: none;
+  padding: 0;
+}
+.blog-editor ul[data-layout="imageCards"] > li > img {
+  width: min(100%, 260px);
+  aspect-ratio: 5 / 3;
+  object-fit: cover;
+  margin: .75rem 0 0;
+}
+.blog-editor ol[data-layout="timeline"] {
+  list-style-type: decimal-leading-zero;
+  padding-left: 2rem;
+}
+.blog-editor ol[data-layout="timeline"] > li::marker {
+  color: #034b5c;
+  font-weight: bold;
+}

@@ -53,6 +53,11 @@ export const createEnquirySchema = z.object({
 })
   .strict()
   .superRefine((data, ctx) => {
+    if (data.source === ENQUIRY_SOURCE.CONTACT) {
+      if (!data.service) ctx.addIssue({ code: "custom", path: ["service"], message: "Select a service" });
+      if (!data.message) ctx.addIssue({ code: "custom", path: ["message"], message: "Enter your message" });
+    }
+
     if (data.travelDate && data.travelDate < getToday()) {
       ctx.addIssue({ code: "custom", path: ["travelDate"], message: "Travel date cannot be in the past" });
     }

@@ -28,7 +28,7 @@ export function FeatureItemsFields({
   label,
   disabled,
 }) {
-  const { control } = useFormContext();
+  const { control, register } = useFormContext();
 
   const { fields, append, remove, move } = useFieldArray({
     control,
@@ -117,7 +117,15 @@ export function FeatureItemsFields({
             disabled={disabled}
           />
 
-          <Controller
+          <label className="flex items-center gap-2 text-sm">
+            <input type="checkbox" disabled={disabled} {...register(`${name}.items.${index}.isVisible`)} />
+            Show item
+          </label>
+          {name === "options" && <>
+            <TextField name={`options.items.${index}.href`} label="Destination (service path or HTTPS URL)" disabled={disabled} />
+            <TextField name={`options.items.${index}.linkLabel`} label="Link label" disabled={disabled} />
+          </>}
+          {name !== "options" && <Controller
             name={`${name}.items.${index}.icon`}
             control={control}
             render={({ field: iconField, fieldState }) => (
@@ -136,7 +144,7 @@ export function FeatureItemsFields({
                 />
               </FormField>
             )}
-          />
+          />}
 
           <ImageField
             name={`${name}.items.${index}.image`}
@@ -157,6 +165,7 @@ export function FeatureItemsFields({
             description: "",
             icon: "CheckCircle",
             image: null,
+            isVisible: true,
           })
         }
       >

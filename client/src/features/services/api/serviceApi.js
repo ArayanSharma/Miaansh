@@ -2,6 +2,8 @@ import { getPublicData } from "@/api/axiosInstance";
 
 export const getServices = (params, signal) => getPublicData("/services", { signal, params });
 
+export const getService = (signal, slug) => getPublicData(`/services/${encodeURIComponent(slug)}`, { signal });
+
 export async function getServiceOptions(signal) {
   const services = [];
   let page = 1;

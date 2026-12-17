@@ -10,6 +10,7 @@ export const SECTION_TYPES = Object.freeze({
   BLOGS: "blogs",
   FAQ: "faq",
   CTA: "cta",
+  NEWSLETTER: "newsletter",
   ENQUIRY: "enquiry",
   CONTACT_FORM: "contact-form",
 });
@@ -26,6 +27,7 @@ export const SECTION_LABELS = {
   blogs: "Blogs",
   faq: "Frequently Asked Questions",
   cta: "Call to Action",
+  newsletter: "Newsletter",
   enquiry: "Enquiry Form",
   "contact-form": "Contact Form",
 };

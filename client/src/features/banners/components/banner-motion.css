@@ -1,0 +1,64 @@
+@keyframes banner-approach {
+  from { transform: perspective(1200px) rotateX(8deg) translateY(16px) scale(.94); }
+  65% { transform: perspective(1200px) rotateX(-1deg) translateY(-4px) scale(1.005); }
+  to { transform: perspective(1200px) rotateX(0); }
+}
+
+@keyframes banner-reflection {
+  from { transform: translateX(-150%) skewX(-22deg); }
+  to { transform: translateX(420%) skewX(-22deg); }
+}
+
+@keyframes banner-ascent {
+  to { translate: 0 -5%; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .banner-scene[data-active="true"][data-ready] {
+    animation: banner-approach 1.35s ease-out;
+  }
+
+  .banner-landscape {
+    position: relative;
+    transition: transform 750ms var(--ease-standard);
+  }
+
+  .banner-scene[data-active="true"][data-ready] .banner-landscape::after {
+    content: "";
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: 35%;
+    pointer-events: none;
+    background: linear-gradient(90deg, transparent, #fff4cf40 48%, #fff9e526 55%, transparent);
+    animation: banner-reflection 1.7s 220ms ease-in-out both;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .banner-scene:hover .banner-landscape {
+      transform: perspective(1200px) rotateX(var(--pitch, 0deg)) rotateY(var(--yaw, 0deg)) scale(1.018);
+      transition-duration: 350ms;
+    }
+
+    .banner-landscape::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background: radial-gradient(ellipse at var(--light, 50%) 10%, #ffe8b833, transparent 52%);
+      opacity: 0;
+      transition: opacity 450ms ease;
+    }
+
+    .banner-scene:hover .banner-landscape::before {
+      opacity: 1;
+    }
+  }
+
+  @supports (animation-timeline: view()) {
+    .banner-scene[data-active="true"] .banner-landscape {
+      animation: banner-ascent linear both;
+      animation-timeline: view();
+      animation-range: exit 0% exit 100%;
+    }
+  }
+}

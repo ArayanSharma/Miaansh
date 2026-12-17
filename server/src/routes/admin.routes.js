@@ -1,3 +1,4 @@
+import { adminNewsletter } from "../modules/newsletters/newsletter.routes.js";
 import { Router } from "express";
 import mediaRoutes from "../modules/media/media.routes.js";
 import pageAdminRoutes from "../modules/pages/page.admin.routes.js";
@@ -23,6 +24,7 @@ router.use("/gallery", galleryAdminRoutes);
 router.use("/blogs", blogAdminRoutes);
 router.use("/testimonials", testimonialAdminRoutes);
 router.use("/faqs", faqAdminRoutes);
+router.use("/newsletters", adminNewsletter);
 router.use("/enquiries", enquiryAdminRoutes);
 router.use("/contacts", contactAdminRoutes);
 router.use("/settings", settingsAdminRoutes);

@@ -13,6 +13,8 @@ export const pageBannerSchema = z.object({
 
   image: mediaIdSchema,
   secondaryImage: mediaIdSchema.optional(),
+  eyebrow: z.string().trim().max(80).optional(),
+  helpEyebrow: z.string().trim().max(80).optional(),
   caption: z.string().trim().max(100).optional(),
   mobileImage: mediaIdSchema.optional(),
   buttons: buttonsSchema,

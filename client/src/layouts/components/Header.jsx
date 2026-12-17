@@ -1,21 +1,24 @@
-import { Link, NavLink } from "react-router-dom";
+import { Link, NavLink, useLocation } from "react-router-dom";
 import { Menu } from "lucide-react";
 
 import { Sheet, SheetClose, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { useAboutPath, usePublicPagePath } from "@/features/cms/hooks/useAboutPath";
 import { ROUTES } from "@/shared/constants/routes.constants";
+import ServicesMenu from "./ServicesMenu";
 import SiteLogo from "./SiteLogo";
-import { usePrimaryLinks } from "./siteNavigation";
+import { PRIMARY_LINKS } from "./siteNavigation";
 
-const NAV_LINK_CLASS = "site-nav-link rounded-sm transition-colors hover:text-home-teal aria-[current=page]:text-[#b92335] focus-visible:outline-2 focus-visible:outline-offset-4 motion-reduce:transition-none";
+const NAV_LINK_CLASS = "site-nav-link rounded-sm transition-colors hover:text-home-teal aria-[current=page]:text-home-coral focus-visible:outline-2 focus-visible:outline-offset-4 motion-reduce:transition-none";
 
 const CHARTER_LINK_CLASS = "site-action inline-flex min-h-12 items-center justify-center rounded-full bg-home-coral px-[26px] text-sm font-bold text-white [text-shadow:0_1px_2px_#8b1524] transition-colors hover:bg-home-teal focus-visible:outline-2 focus-visible:outline-offset-4 motion-reduce:transition-none";
 
 export default function Header({ logoSrc, settings }) {
+  const location = useLocation();
   const { path: aboutPath } = useAboutPath();
   const { path: servicesPath } = usePublicPagePath("services");
-  const cmsPaths = { [ROUTES.ABOUT]: aboutPath, [ROUTES.SERVICES]: servicesPath };
-  const navLinks = usePrimaryLinks().map((link) => ({ ...link, to: cmsPaths[link.to] || link.to }));
+  const { path: galleryPath } = usePublicPagePath("gallery");
+  const cmsPaths = { [ROUTES.ABOUT]: aboutPath, [ROUTES.SERVICES]: servicesPath, [ROUTES.GALLERY]: galleryPath };
+  const navLinks = PRIMARY_LINKS.map((link) => ({ ...link, to: cmsPaths[link.to] || link.to }));
   const showNavigation = settings?.showNavigation !== false;
   const showCTA = settings?.showCTA !== false;
   const ctaLabel = settings?.ctaText || "Request a Charter";
@@ -23,12 +26,14 @@ export default function Header({ logoSrc, settings }) {
   const CtaLink = ctaHref.startsWith("/") ? Link : "a";
   const ctaProps = CtaLink === Link ? { to: ctaHref } : { href: ctaHref };
   return (
-    <header className="border-y-[12px] border-[#f5f6f0] bg-white text-[#151515] lg:border-y-[24px]">
+    <header className="relative z-30 border-y-[12px] border-[#f5f6f0] bg-white text-[#151515] lg:border-y-[24px]">
       <div className="mx-auto grid min-h-[76px] w-[calc(100%-2.5rem)] max-w-[1306px] grid-cols-[1fr_auto] items-center md:w-[calc(100%-4rem)] lg:w-[calc(100%-6rem)] lg:grid-cols-[1fr_auto_1fr]">
         <SiteLogo src={logoSrc} />
         <nav aria-label="Main navigation" className="hidden items-center gap-6 text-sm font-medium lg:flex xl:gap-[clamp(1.5rem,3.55vw,3.2rem)]">
-          {showNavigation && navLinks.map(({ label, to }) => (
-            <NavLink key={to} to={to} end className={NAV_LINK_CLASS}>{label}</NavLink>
+          {showNavigation && navLinks.map(({ label, to }) => to === servicesPath ? (
+            <ServicesMenu key={location.key} label={label} to={to} linkClass={NAV_LINK_CLASS} />
+          ) : (
+            <NavLink key={to} to={to} end={to !== ROUTES.BLOGS} className={NAV_LINK_CLASS}>{label}</NavLink>
           ))}
         </nav>
         <div className="hidden justify-self-end lg:block">
@@ -48,9 +53,11 @@ export default function Header({ logoSrc, settings }) {
             <SheetContent aria-describedby={undefined} className="overflow-y-auto bg-white p-6 pt-14 motion-reduce:animate-none">
               <SheetTitle className="sr-only">Main navigation</SheetTitle>
               <nav aria-label="Main navigation" className="grid gap-1">
-                {showNavigation && navLinks.map(({ label, to }) => (
+                {showNavigation && navLinks.map(({ label, to }) => to === servicesPath ? (
+                  <ServicesMenu key={location.key} mobile label={label} to={to} linkClass={NAV_LINK_CLASS} />
+                ) : (
                   <SheetClose key={to} asChild>
-                    <NavLink to={to} end className={`flex min-h-11 items-center font-medium ${NAV_LINK_CLASS}`}>
+                    <NavLink to={to} end={to !== ROUTES.BLOGS} className={`flex min-h-11 items-center font-medium ${NAV_LINK_CLASS}`}>
                       {label}
                     </NavLink>
                   </SheetClose>

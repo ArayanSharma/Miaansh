@@ -10,10 +10,11 @@ import { FormField } from "@/shared/components/FormField";
 
 import { Textarea } from "@/components/ui/textarea";
 import { ImageField } from "@/features/sections/components/fields/ImageField";
+import { TextField } from "@/features/sections/components/fields/TextField";
 import { ButtonsField } from "@/features/sections/components/fields/ButtonsField";
 import { MediaSelectField } from "@/shared/components/media/MediaSelectField";
 
-export function PageBannerFields({ gallery, disabled }) {
+export function PageBannerFields({ gallery, contact, disabled }) {
   const {
     register,
     control,
@@ -92,6 +93,17 @@ export function PageBannerFields({ gallery, disabled }) {
         />
       </div>
       <ImageField name="banner.mobileImage" label="Mobile Banner Image" disabled={disabled} />
+      {contact && (
+        <>
+          <TextField name="banner.eyebrow" label="Hero eyebrow" disabled={disabled} />
+          <TextField name="banner.caption" label="Image caption" disabled={disabled} />
+          <TextField name="banner.helpEyebrow" label="Floating card eyebrow" disabled={disabled} />
+          <p className="text-sm text-muted-foreground">
+            The first button is the main action. The second supplies the floating card title and link.
+            Use /contact-us#contact-enquiry to scroll to the form.
+          </p>
+        </>
+      )}
       {gallery && (
         <>
           <ImageField name="banner.secondaryImage" label="Overlapping aircraft image" disabled={disabled} />

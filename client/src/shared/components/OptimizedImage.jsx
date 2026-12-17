@@ -6,7 +6,7 @@ function cloudinarySources(url, width) {
 }
 
 export default function OptimizedImage({
-  media, mobile, sizes, priority = false, alt, className, onError,
+  media, mobile, sizes, priority = false, alt, className, onError, onLoad,
 }) {
   if (!media?.url) return null;
   const srcSet = cloudinarySources(media.url, media.width);
@@ -21,6 +21,7 @@ export default function OptimizedImage({
       )}
       <img
         onError={onError}
+        onLoad={onLoad}
         src={media.url}
         srcSet={srcSet}
         sizes={srcSet ? sizes : undefined}

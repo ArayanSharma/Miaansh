@@ -10,7 +10,7 @@ import { validateSectionContent } from "../../src/modules/sections/section.utils
 
 test("blogs sections preserve legacy content and validate ordered unique selections", () => {
   const sections = DEFAULT_SECTIONS.blogs;
-  assert.deepEqual(sections.map((section) => section.sectionKey), ["featured-blogs", "blogs-list", "recommended-blogs", "cta"]);
+  assert.deepEqual(sections.map((section) => section.sectionKey), ["featured-blogs", "blogs-list", "recommended-blogs", "newsletter", "cta"]);
   const [featured, listing, recommendations] = sections.map(({ type, content }) => validateSectionContent(type, content));
   assert.equal(featured.featuredOnly, true);
   assert.equal(listing.limit, 6);

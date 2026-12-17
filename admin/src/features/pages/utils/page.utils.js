@@ -31,6 +31,11 @@ export function normalizePageValues(page) {
       subheading: page.banner?.subheading || "",
 
       image: getMediaId(page.banner?.image),
+      ...(page.pageKey === PAGE_KEYS.CONTACT && {
+        caption: page.banner?.caption || "",
+        eyebrow: page.banner?.eyebrow || "",
+        helpEyebrow: page.banner?.helpEyebrow || "",
+      }),
       ...(page.pageKey === PAGE_KEYS.GALLERY && {
         secondaryImage: getMediaId(page.banner?.secondaryImage),
         caption: page.banner?.caption || "",

@@ -2,7 +2,7 @@ import EmptyState from "@/shared/components/EmptyState";
 import ErrorState from "@/shared/components/ErrorState";
 import SectionHeading from "@/shared/components/SectionHeading";
 import { Container } from "@/shared/components/common/Container";
-import { useServices } from "../hooks/useServices";
+import { useDirectory } from "../hooks/useServices";
 import ServicesGrid from "./ServicesGrid";
 
 function ServicesSkeleton() {
@@ -23,7 +23,7 @@ function ServicesSkeleton() {
 }
 
 export default function ServicesGridSection({ content }) {
-  const { data, loading, error, retry } = useServices({ all: true });
+  const { data, loading, error, retry } = useDirectory();
 
   return (
     <section className="py-8 lg:py-12">

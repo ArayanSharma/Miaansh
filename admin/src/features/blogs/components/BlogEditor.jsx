@@ -19,6 +19,8 @@ import {
 import { MediaPicker } from "@/shared/components/media/MediaPicker";
 import { mediaApi } from "@/features/media/api/mediaApi";
 
+import { ArticleLayout, LayoutPicker } from "./ArticleLayout";
+import ArticleSectionDialog from "./ArticleSectionDialog";
 import { EditorToolbar } from "./EditorToolbar";
 
 const MediaImage = Image.extend({
@@ -46,6 +48,7 @@ export function BlogEditor({
   onChange,
   disabled = false,
 }) {
+  const [sectionLayout, setSectionLayout] = useState(null);
   const [mediaOpen, setMediaOpen] = useState(false);
   const [linkOpen, setLinkOpen] = useState(false);
   const [link, setLink] = useState("");
@@ -64,6 +67,7 @@ export function BlogEditor({
         },
       }),
 
+      ArticleLayout,
       MediaImage.configure({
         inline: false,
         allowBase64: false,
@@ -177,6 +181,8 @@ export function BlogEditor({
         onSelectLink={openLinkDialog}
       />
 
+      {editor && <LayoutPicker editor={editor} disabled={disabled} onAddSection={setSectionLayout} />}
+      {editor && sectionLayout && <ArticleSectionDialog layout={sectionLayout} editor={editor} onClose={() => setSectionLayout(null)} />}
       <EditorContent editor={editor} />
 
       <MediaPicker

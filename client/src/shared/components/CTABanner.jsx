@@ -3,7 +3,7 @@ import OptimizedImage from "@/shared/components/OptimizedImage";
 import SectionHeading from "@/shared/components/SectionHeading";
 import { Container } from "@/shared/components/common/Container";
 
-export default function CTABanner({ content, wide = false }) {
+export default function CTABanner({ content, wide = false, getButtonHandler }) {
   return (
     <section className="py-9 lg:py-14">
       <Container className={wide ? "[--container-max-width:1340px]" : undefined}>
@@ -15,7 +15,7 @@ export default function CTABanner({ content, wide = false }) {
             {!!content.buttons?.length && (
               <div className="mt-8 flex flex-wrap gap-4">
                 {content.buttons.map((button, index) => (
-                  <CTAButton key={index} button={button} variant={button.variant === "primary" ? "white" : button.variant} />
+                  <CTAButton key={index} onClick={getButtonHandler?.(button)} button={button} variant={button.variant === "primary" ? "white" : button.variant} />
                 ))}
               </div>
             )}

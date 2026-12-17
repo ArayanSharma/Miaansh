@@ -142,3 +142,23 @@
     scroll-behavior: auto;
   }
 }
+
+@media (prefers-reduced-motion: no-preference) {
+  .photo-motion[data-image-revealed] img {
+    animation: image-entry 1.2s var(--ease-standard) backwards;
+  }
+
+  .photo-inset[data-image-revealed] {
+    animation: fade-up 850ms var(--ease-standard) 180ms backwards;
+  }
+
+  @media (hover: hover) {
+    .photo-motion img {
+      transition: scale 750ms var(--ease-standard);
+    }
+
+    .photo-motion:hover img {
+      scale: 1.065;
+    }
+  }
+}

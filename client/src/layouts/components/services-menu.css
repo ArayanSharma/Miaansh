@@ -1,0 +1,92 @@
+.service-panel {
+  position: absolute;
+  inset: 100% 0 auto;
+  margin-inline: auto;
+  width: min(1100px, 94vw);
+  max-height: calc(100dvh - 112px);
+  display: grid;
+  grid-template-columns: minmax(0, 55fr) minmax(0, 45fr);
+  grid-template-rows: minmax(0, 1fr);
+  gap: 24px;
+  padding: 24px;
+  border: 1px solid #e4e9ec;
+  border-radius: 24px;
+  background: white;
+  box-shadow: 0 24px 60px #0d1b2c26;
+}
+
+.service-panel:has(.service-copy) {
+  height: clamp(394px, var(--menu-height), 600px);
+}
+
+.service-panel:not(:has(.service-copy)) {
+  grid-template-columns: 1fr;
+}
+
+.service-panel[inert] {
+  visibility: hidden;
+  opacity: 0;
+  transform: translateY(-8px) scale(.99);
+  pointer-events: none;
+}
+
+.service-accordion {
+  display: grid;
+  grid-template-rows: 1fr;
+}
+
+.service-accordion[inert] {
+  grid-template-rows: 0fr;
+  visibility: hidden;
+}
+
+.service-option svg:first-child {
+  color: var(--color-home-medium);
+}
+
+.service-option[aria-current] {
+  box-shadow: inset 3px 0 var(--color-home-coral);
+}
+
+.service-option:is([data-preview=true], :hover, :focus-visible) {
+  background: var(--color-home-teal);
+  color: white;
+}
+
+.service-option:is([data-preview=true], :hover, :focus-visible) svg {
+  color: white;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .service-panel {
+    transition: opacity 230ms, transform 230ms var(--ease-standard), visibility 0s;
+  }
+
+  .service-panel[inert] {
+    transition-duration: 170ms, 170ms, 0s;
+    transition-delay: 0s, 0s, 170ms;
+  }
+
+  .service-accordion {
+    transition: grid-template-rows 220ms, visibility 220ms;
+  }
+
+  .service-option, .service-option svg {
+    transition: background-color 180ms, color 180ms, translate 180ms;
+  }
+
+  .service-photo {
+    opacity: 0;
+    transform: scale(1.045);
+    transition: opacity 300ms, transform 350ms;
+  }
+
+  .service-photo[data-loaded] {
+    opacity: 1;
+    transform: none;
+  }
+
+  .service-copy {
+    animation: fade-up 300ms var(--ease-standard);
+  }
+}

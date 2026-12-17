@@ -101,6 +101,7 @@ export const SETTINGS_DEFAULT_VALUES = {
     postalCode: "",
     businessHours: "",
     mapUrl: "",
+    mapEmbedUrl: "",
   },
 
   social: {
@@ -135,6 +136,7 @@ export const SETTINGS_DEFAULT_VALUES = {
   },
 
   legal: {
+    privacyPolicyUrl: "",
     privacyPolicy: "",
     termsAndConditions: "",
   },

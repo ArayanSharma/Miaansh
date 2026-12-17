@@ -24,6 +24,7 @@ import {
   blogsSchema,
   faqSchema,
   ctaSchema,
+  newsletterSchema,
   formSectionSchema,
 } from "../schemas/section.schema";
 
@@ -81,6 +82,11 @@ export const SECTION_REGISTRY = Object.freeze({
   cta: {
     Editor: CtaEditor,
     schema: ctaSchema,
+  },
+
+  newsletter: {
+    Editor: FormSectionEditor,
+    schema: newsletterSchema,
   },
 
   enquiry: {

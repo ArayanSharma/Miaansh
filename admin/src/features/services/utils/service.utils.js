@@ -32,6 +32,9 @@ function normalizeValue(template, value, key) {
       description: item.description || "",
       icon: item.icon || "CheckCircle",
       image: getId(item.image),
+      isVisible: item.isVisible !== false,
+      href: item.href || "",
+      linkLabel: item.linkLabel || "",
     }));
   }
 

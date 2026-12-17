@@ -27,6 +27,7 @@ export const ROUTES = Object.freeze({
 
   FAQS: "/faqs",
 
+  NEWSLETTERS: "/newsletters",
   ENQUIRIES: "/enquiries",
   ENQUIRY_DETAILS: "/enquiries/:id",
 

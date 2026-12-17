@@ -49,11 +49,17 @@ export function OfficeFields({ disabled }) {
 
       <TextField
         name="mapUrl"
-        label="Google Maps URL"
+        label="Directions URL"
         placeholder="https://..."
         disabled={disabled}
       />
 
+      <TextField
+        name="mapEmbedUrl"
+        label="Google Maps embed URL (optional)"
+        placeholder="https://www.google.com/maps/embed?pb=..."
+        disabled={disabled}
+      />
     </div>
   );
 }

@@ -6,6 +6,7 @@ import {
   objectIdSchema,
   imageSchema,
   buttonsSchema,
+  linkSchema,
   headingSchema,
   subheadingSchema,
   descriptionSchema,
@@ -22,6 +23,9 @@ const featureItemSchema = z.object({
     .enum(ALLOWED_FEATURE_ICONS)
     .default("CheckCircle"),
   image: imageSchema,
+  isVisible: z.boolean().default(true),
+  href: z.union([z.literal(""), linkSchema]).optional(),
+  linkLabel: z.string().trim().max(80).optional(),
 });
 
 const featureSectionSchema = z.object({
@@ -76,10 +80,21 @@ export const serviceSchema = z.object({
     heading: headingSchema,
     description: z.string().trim().max(10000),
     image: imageSchema,
+    label: z.string().trim().max(80),
     secondaryImage: imageSchema,
     isVisible: z.boolean(),
   }),
 
+  highlights: featureSectionSchema,
+  options: featureSectionSchema,
+  process: featureSectionSchema,
+  faqSettings: z.object({
+    heading: headingSchema,
+    description: descriptionSchema,
+    isVisible: z.boolean(),
+    openFirst: z.boolean(),
+    includeGeneral: z.boolean(),
+  }),
   applications: featureSectionSchema,
 
   benefits: featureSectionSchema,
@@ -93,6 +108,7 @@ export const serviceSchema = z.object({
   cta: z.object({
     heading: headingSchema,
     description: z.string().trim().max(2000),
+    mobileImage: imageSchema,
     backgroundImage: imageSchema,
     buttons: buttonsSchema,
     isVisible: z.boolean(),

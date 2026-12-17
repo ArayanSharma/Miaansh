@@ -2,7 +2,7 @@
 
 import { usePublicPagePath } from "@/features/cms/hooks/useAboutPath";
 
-const PRIMARY_LINKS = [
+export const PRIMARY_LINKS = [
   { label: "Home", to: ROUTES.HOME },
   { label: "About Us", to: ROUTES.ABOUT },
   { label: "Our Services", to: ROUTES.SERVICES },

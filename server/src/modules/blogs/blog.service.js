@@ -456,3 +456,9 @@ export const getRelatedBlogs = async (slug, limit = 3) => {
     { path: "author.avatar", select: MEDIA_FIELDS },
   ]);
 };
+
+export const getIndexableBlogs = async () => Blog.find({
+  status: BLOG_STATUS.PUBLISHED,
+  category: { $in: await getActiveCategoryIds() },
+  "seo.noIndex": { $ne: true },
+}).select("slug updatedAt -_id").sort({ slug: 1 }).lean();

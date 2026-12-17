@@ -2,6 +2,7 @@ import mongoose from "mongoose";
 import { connectDB } from "../config/db.js";
 import { Page } from "../modules/pages/page.model.js";
 import {
+  CONTACT_BANNER,
   DEFAULT_PAGES,
   PAGE_STATUS,
   PAGE_KEYS,
@@ -38,6 +39,7 @@ const seedPages = async () => {
               ...(page.pageKey === PAGE_KEYS.SERVICES && {
                 buttons: [{ label: "Request a Charter", href: "/request-charter", variant: "primary" }],
               }),
+              ...(page.pageKey === PAGE_KEYS.CONTACT && CONTACT_BANNER),
               ...(page.pageKey === PAGE_KEYS.BLOGS && {
                 heading: "Beyond the Skies.\nDiscover a World of Possibilities.",
                 subheading: "Explore expert perspectives, aviation insights, travel inspiration and practical guidance to help you make informed decisions about your next aviation experience.",

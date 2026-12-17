@@ -11,6 +11,10 @@ export const extractServiceMediaRefs = (service) => {
     ...(service.applications?.items ?? []).map((item) => item.image),
     ...(service.benefits?.items ?? []).map((item) => item.image),
     ...(service.gallery?.images ?? []),
+    ...["highlights", "options", "process"].flatMap(key =>
+      (service[key]?.items ?? []).map(item => item.image)
+    ),
+    service.cta?.mobileImage,
     service.cta?.backgroundImage,
     service.seo?.ogImage,
   ];
@@ -42,6 +46,10 @@ export const resolveServiceSlug = (title, slug) => {
 const NESTED_FIELDS = new Set([
   "banner",
   "overview",
+  "highlights",
+  "options",
+  "process",
+  "faqSettings",
   "applications",
   "benefits",
   "gallery",

@@ -13,6 +13,7 @@ import { validate } from "../../common/middlewares/validate.middleware.js";
 
 const router = Router();
 
+router.get("/sitemap.xml", controller.sitemap);
 router.use("/categories", categoryRoutes);
 
 router.get("/", validate(publicBlogQuerySchema, "query"), controller.getPublic);

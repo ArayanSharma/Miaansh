@@ -1,0 +1,50 @@
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes service-arrive {
+    from { opacity: 0; transform: translateY(16px); }
+  }
+  @keyframes service-focus {
+    from { transform: scale(1.05); opacity: .4; }
+  }
+  .service-detail > header > :is(nav, h1, p, div:not(.absolute)),
+  .service-detail > section.arrived,
+  .service-detail > section.arrived li {
+    animation: service-arrive .48s ease-out backwards;
+  }
+  .service-detail > header img { animation: service-focus .6s ease-out; }
+  .service-detail > header h1, .service-detail .arrived li:nth-child(2) { animation-delay: 70ms; }
+  .service-detail > header p, .service-detail .arrived li:nth-child(3) { animation-delay: 140ms; }
+  .service-detail > header > div:not(.absolute), .service-detail .arrived li:nth-child(n+4) { animation-delay: 210ms; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .service-detail [data-slot="accordion-content"] { animation: none; }
+}
+
+.service-detail ol > li:not(:last-child)::before {
+  content: "";
+  position: absolute;
+  top: 32px;
+  left: 32px;
+  height: calc(100% + 28px);
+  width: 1px;
+  background: #ffccd1;
+}
+@media (min-width: 768px) {
+  .service-detail ol > li:not(:last-child)::before {
+    left: 50%;
+    height: 1px;
+    width: 100%;
+    transform-origin: left;
+  }
+}
+@media (min-width: 768px) and (prefers-reduced-motion: no-preference) {
+  @keyframes flight-line { from { transform: scaleX(0); } }
+  .service-detail .arrived ol > li::before { animation: flight-line .65s ease-out; }
+}
+
+@media (768px <= width < 1024px) {
+  .service-detail ol > li:nth-child(even)::before { display: none; }
+}
+@media (width >= 1024px) {
+  .service-detail ol > li:nth-child(4n)::before { display: none; }
+}

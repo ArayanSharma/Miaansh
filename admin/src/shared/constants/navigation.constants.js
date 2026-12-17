@@ -77,6 +77,7 @@ export const NAVIGATION_GROUPS = [
   {
     title: "Communication",
     items: [
+      { label: "Newsletter", path: ROUTES.NEWSLETTERS, icon: Mail },
       {
         label: "Enquiries",
         path: ROUTES.ENQUIRIES,

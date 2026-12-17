@@ -4,6 +4,18 @@ import OptimizedImage from "@/shared/components/OptimizedImage";
 import { CarouselControls, CarouselProgress } from "@/shared/components/CarouselControls";
 import { useSiteCarousel } from "@/shared/hooks/useSiteCarousel";
 import { Container } from "@/shared/components/common/Container";
+import "./banner-motion.css";
+
+function bankScene(event) {
+  if (event.pointerType !== "mouse" || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const frame = event.currentTarget;
+  const bounds = frame.getBoundingClientRect();
+  const x = (event.clientX - bounds.left) / bounds.width - 0.5;
+  const y = (event.clientY - bounds.top) / bounds.height - 0.5;
+  frame.style.setProperty("--pitch", `${-y * 7}deg`);
+  frame.style.setProperty("--yaw", `${x * 6}deg`);
+  frame.style.setProperty("--light", `${(x + 0.5) * 100}%`);
+}
 
 export default function BannerSlider({ slides }) {
   const { attachViewport, onKeyDown, index: selected, paused, setPaused, setInteracting, ...carousel } = useSiteCarousel(undefined, true);
@@ -23,7 +35,7 @@ export default function BannerSlider({ slides }) {
         if (!event.target.closest("[data-autoplay-toggle]")) setPaused(true);
       }}
     >
-      <div ref={attachViewport} className="overflow-hidden bg-home-off-white">
+      <div ref={attachViewport} className="overflow-clip bg-home-off-white">
         <div className="flex touch-pan-y">
           {slides.map((slide, index) => {
             const active = selected === index;
@@ -40,13 +52,14 @@ export default function BannerSlider({ slides }) {
                   </div>
 
                   {slide.desktopImage?.url && (
-                    <div className={`relative mx-auto mt-8 max-w-[968px] sm:mt-14 lg:mt-[70px] ${slide.foregroundImage?.url ? "mb-[9%] lg:mb-[52px]" : ""}`}>
-                      <div className="aspect-[1.65] overflow-hidden rounded-[26px] sm:aspect-[3]">
+                    <div onPointerMove={bankScene} data-active={active} className={`banner-scene relative mx-auto mt-8 max-w-[968px] sm:mt-14 lg:mt-[70px] ${slide.foregroundImage?.url ? "mb-[9%] lg:mb-[52px]" : ""}`}>
+                      <div className="banner-landscape aspect-[1.65] overflow-hidden rounded-[26px] sm:aspect-[3]">
                         <OptimizedImage
                           media={slide.desktopImage}
                           mobile={slide.mobileImage}
                           sizes="(min-width: 1024px) 968px, 94vw"
                           priority={index === 0}
+                          onLoad={(event) => event.currentTarget.closest(".banner-scene").dataset.ready = "true"}
                           className="size-full object-cover"
                         />
                       </div>

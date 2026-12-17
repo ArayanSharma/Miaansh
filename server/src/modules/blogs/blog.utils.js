@@ -22,6 +22,11 @@ export const resolveBlogSlug = (title, slug) => {
   return value;
 };
 
+const filterLayout = (allowed) => (tagName, attributes) => ({
+  tagName,
+  attribs: allowed.includes(attributes["data-layout"]) ? attributes : {},
+});
+
 export const sanitizeBlogContent = (content = "") => {
   const clean = sanitizeHtml(content, {
     allowedTags: [
@@ -31,6 +36,8 @@ export const sanitizeBlogContent = (content = "") => {
       "hr", "pre", "code", "table", "thead", "tbody", "tr", "th", "td",
     ],
     allowedAttributes: {
+      ul: ["data-layout"],
+      ol: ["data-layout"],
       a: ["href", "title", "target", "rel"],
       img: ["data-media-id", "alt", "title"],
       th: ["colspan", "rowspan"],
@@ -42,6 +49,8 @@ export const sanitizeBlogContent = (content = "") => {
     },
     allowProtocolRelative: false,
     transformTags: {
+      ul: filterLayout(["featureGrid", "imageCards"]),
+      ol: filterLayout(["timeline"]),
       a: (tagName, attribs) => {
         const attributes = { ...attribs };
 

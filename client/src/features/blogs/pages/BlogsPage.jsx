@@ -8,6 +8,7 @@ import BlogsHeroSection from "../components/sections/BlogsHeroSection";
 import FeaturedBlogsSection from "../components/sections/FeaturedBlogsSection";
 import BlogCollectionSection from "../components/sections/BlogCollectionSection";
 import RecommendedBlogsSection from "../components/sections/RecommendedBlogsSection";
+import NewsletterSection from "../components/sections/NewsletterSection";
 import BlogsCTASection from "../components/sections/BlogsCTASection";
 import "./blogs.css";
 
@@ -16,6 +17,7 @@ const registry = {
   "blogs-list": BlogCollectionSection,
   "blogs-listing": BlogCollectionSection,
   "recommended-blogs": RecommendedBlogsSection,
+  newsletter: NewsletterSection,
   cta: BlogsCTASection,
 };
 

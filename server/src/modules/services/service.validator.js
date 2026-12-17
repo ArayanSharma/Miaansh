@@ -11,6 +11,7 @@ import { ALLOWED_FEATURE_ICONS } from "../sections/section.constants.js";
 import {
   objectIdSchema,
   buttonSchema,
+  linkSchema,
 } from "../sections/schemas/common.schema.js";
 
 const statusSchema = z.enum(
@@ -75,6 +76,7 @@ const overviewSchema = z.object({
   heading: headingSchema.optional(),
   description: z.string().trim().max(10000).optional(),
   image: imageSchema.optional(),
+  label: z.string().trim().max(80).optional(),
   secondaryImage: imageSchema.optional(),
   isVisible: visibilitySchema.optional(),
 }).strict();
@@ -82,6 +84,9 @@ const overviewSchema = z.object({
 const featureItemSchema = z.object({
   title: titleSchema,
   description: z.string().trim().max(1000).default(""),
+  isVisible: visibilitySchema.default(true),
+  href: z.union([z.literal(""), linkSchema]).optional(),
+  linkLabel: z.string().trim().max(80).optional(),
   icon: z.enum(ALLOWED_FEATURE_ICONS).default("CheckCircle"),
   image: imageSchema.default(null),
 }).strict();
@@ -103,6 +108,7 @@ const gallerySchema = z.object({
 const ctaSchema = z.object({
   heading: headingSchema.optional(),
   description: z.string().trim().max(2000).optional(),
+  mobileImage: imageSchema.optional(),
   backgroundImage: imageSchema.optional(),
   buttons: buttonsSchema.optional(),
   isVisible: visibilitySchema.optional(),
@@ -123,6 +129,16 @@ const editableServiceFields = {
   thumbnail: imageSchema.optional(),
   banner: bannerSchema.optional(),
   overview: overviewSchema.optional(),
+  highlights: featureSectionSchema(20).optional(),
+  options: featureSectionSchema(20).optional(),
+  process: featureSectionSchema(20).optional(),
+  faqSettings: z.object({
+    heading: headingSchema.optional(),
+    description: z.string().trim().max(5000).optional(),
+    includeGeneral: visibilitySchema.optional(),
+    openFirst: visibilitySchema.optional(),
+    isVisible: visibilitySchema.optional(),
+  }).strict().optional(),
   applications: featureSectionSchema(SERVICE_LIMITS.MAX_APPLICATIONS).optional(),
   benefits: featureSectionSchema(SERVICE_LIMITS.MAX_BENEFITS).optional(),
   gallery: gallerySchema.optional(),

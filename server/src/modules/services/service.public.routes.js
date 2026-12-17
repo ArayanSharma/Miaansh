@@ -11,6 +11,8 @@ import { validate } from "../../common/middlewares/validate.middleware.js";
 
 const router = Router();
 
+router.get("/sitemap.xml", serviceController.sitemap);
+
 router.get(
   "/",
   validate(publicServiceQuerySchema, "query"),

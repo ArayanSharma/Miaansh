@@ -75,6 +75,7 @@ function DynamicSectionForm({
         className="space-y-6"
       >
         <Editor
+          pageKey={section.page?.pageKey}
           sectionKey={section.sectionKey}
           selectedArticles={section.selectedArticles}
           sectionType={section.type}

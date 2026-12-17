@@ -32,6 +32,7 @@ export function CTAFields({ disabled }) {
         disabled={disabled}
       />
 
+      <ImageField name="cta.mobileImage" label="Mobile background" folder="services" disabled={disabled} />
       <ButtonsField
         name="cta.buttons"
         disabled={disabled}

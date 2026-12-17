@@ -10,6 +10,7 @@ import { testimonialsSchema } from "./testimonials.schema.js";
 import { blogsSchema } from "./blogs.schema.js";
 import { faqSchema } from "./faq.schema.js";
 import { ctaSchema } from "./cta.schema.js";
+import { newsletterSchema } from "./newsletter.schema.js";
 import { enquirySchema } from "./enquiry.schema.js";
 
 export const sectionSchemaRegistry = Object.freeze({
@@ -24,5 +25,6 @@ export const sectionSchemaRegistry = Object.freeze({
   [SECTION_TYPES.BLOGS]: blogsSchema,
   [SECTION_TYPES.FAQ]: faqSchema,
   [SECTION_TYPES.CTA]: ctaSchema,
+  [SECTION_TYPES.NEWSLETTER]: newsletterSchema,
   [SECTION_TYPES.ENQUIRY]: enquirySchema,
 });

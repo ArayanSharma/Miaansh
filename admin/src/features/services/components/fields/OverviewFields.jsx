@@ -11,6 +11,7 @@ export function OverviewFields({ disabled }) {
         disabled={disabled}
       />
 
+      <TextField name="overview.label" label="Section label" disabled={disabled} />
       <TextField
         name="overview.heading"
         label="Overview Heading"

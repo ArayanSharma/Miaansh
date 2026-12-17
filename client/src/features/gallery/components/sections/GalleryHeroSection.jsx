@@ -1,9 +1,9 @@
 import { ArrowDown } from "lucide-react";
-import OptimizedImage from "@/shared/components/OptimizedImage";
+import RevealImage from "@/shared/components/RevealImage";
 import { Container } from "@/shared/components/common/Container";
 
 function hideFailedImage(event) {
-  event.currentTarget.style.visibility = "hidden";
+  event.currentTarget.closest(".photo-motion").style.visibility = "hidden";
 }
 
 export default function GalleryHeroSection({ banner, title, hasCollection }) {
@@ -33,10 +33,12 @@ export default function GalleryHeroSection({ banner, title, hasCollection }) {
       </div>
       {banner.image?.url && (
         <figure className="relative overflow-hidden rounded-[clamp(1.25rem,2.2vw,2rem)] bg-[#0c192b] text-white">
-          <OptimizedImage priority onError={hideFailedImage} media={banner.image} mobile={banner.mobileImage} sizes="(min-width: 1024px) 48vw, 94vw" alt={banner.image.altText || title} className="aspect-[4/3] w-full object-cover" />
+          <RevealImage priority onError={hideFailedImage} media={banner.image} mobile={banner.mobileImage} sizes="(min-width: 1024px) 48vw, 94vw" alt={banner.image.altText || title} frameClassName="photo-motion relative aspect-[4/3] w-full"
+            className="absolute inset-0 size-full object-cover" />
           <figcaption className="flex min-h-14 items-center py-[4%] pr-[45%] pl-[4%] text-[clamp(.625rem,1.1vw,1rem)] font-semibold wrap-anywhere whitespace-pre-line">{banner.caption}</figcaption>
           {banner.secondaryImage?.url && (
-            <OptimizedImage priority onError={hideFailedImage} media={banner.secondaryImage} sizes="(min-width: 1024px) 20vw, 38vw" alt={banner.secondaryImage.altText || banner.caption || title} className="absolute right-[3.5%] bottom-[3%] aspect-[1.42] w-[39.5%] rounded-[clamp(.75rem,1.5vw,1.25rem)] border-4 border-white object-cover sm:border-[6px]" />
+            <RevealImage priority onError={hideFailedImage} media={banner.secondaryImage} sizes="(min-width: 1024px) 20vw, 38vw" alt={banner.secondaryImage.altText || banner.caption || title} frameClassName="photo-motion photo-inset absolute right-[3.5%] bottom-[3%] aspect-[1.42] w-[39.5%] rounded-[clamp(.75rem,1.5vw,1.25rem)] border-4 border-white sm:border-[6px]"
+              className="absolute inset-0 size-full object-cover" />
           )}
         </figure>
       )}
