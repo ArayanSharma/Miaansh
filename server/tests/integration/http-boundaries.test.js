@@ -33,6 +33,7 @@ const { Enquiry } = await import("../../src/modules/enquiries/enquiry.model.js")
 const { Contact } = await import("../../src/modules/contacts/contact.model.js");
 const { Banner } = await import("../../src/modules/banners/banner.model.js");
 const { Page } = await import("../../src/modules/pages/page.model.js");
+const { Settings } = await import("../../src/modules/settings/settings.model.js");
 const { Section } = await import("../../src/modules/sections/section.model.js");
 const { default: cloudinary } = await import("../../src/config/cloudinary.js");
 
@@ -384,4 +385,16 @@ test("customers can submit requests and admins can record status and export safe
   const csvBody = await csv.text();
   assert.ok(csvBody.includes(enquiry.referenceNumber));
   assert.ok(csvBody.includes("\"'=1+1\""));
+});
+
+test("the website no-index setting suppresses all three sitemap feeds", async t => {
+  t.mock.method(Settings, "findOne", () => ({
+    select: () => ({ lean: async () => ({ seo: { noIndex: true } }) }),
+  }));
+  for (const path of ["/sitemap.xml", "/services/sitemap.xml", "/blogs/sitemap.xml"]) {
+    const response = await request(path);
+    assert.equal(response.status, 200);
+    assert.match(response.headers.get("content-type"), /application\/xml/);
+    assert.match(await response.text(), /<urlset [^>]+><\/urlset>/);
+  }
 });

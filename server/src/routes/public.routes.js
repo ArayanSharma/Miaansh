@@ -1,4 +1,4 @@
-import { sitemap } from "./sitemap.js";
+import { checkSitemapVisibility, sitemap } from "./sitemap.js";
 import { publicNewsletter } from "../modules/newsletters/newsletter.routes.js";
 import { Router } from "express";
 import pagePublicRoutes from "../modules/pages/page.public.routes.js";
@@ -15,6 +15,7 @@ import settingsPublicRoutes from "../modules/settings/settings.public.routes.js"
 
 const router = Router();
 
+router.get(["/sitemap.xml", "/services/sitemap.xml", "/blogs/sitemap.xml"], checkSitemapVisibility);
 router.get("/sitemap.xml", sitemap);
 
 router.use("/pages", sectionPublicRoutes);

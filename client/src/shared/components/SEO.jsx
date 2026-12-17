@@ -4,6 +4,7 @@ import { APP_CONFIG } from "@/shared/constants/app.constants";
 
 export default function SEO({ page, canonicalPath, article = false }) {
   const settings = useSettings();
+  const siteNoIndex = settings?.seo?.noIndex;
   const fallbackImage = settings?.seo?.ogImage?.url || settings?.branding?.logo?.url;
   useEffect(() => {
     const seo = page.seo ?? {};
@@ -17,7 +18,7 @@ export default function SEO({ page, canonicalPath, article = false }) {
 
     const entries = [
       ["name", "description", description],
-      ["name", "robots", seo.noIndex ? "noindex, follow" : ""],
+      ["name", "robots", siteNoIndex || seo.noIndex ? "noindex, follow" : ""],
       ["name", "keywords", seo.keywords?.join(", ")],
       ["property", "og:type", article ? "article" : "website"],
       ["property", "og:title", seo.ogTitle || title],
@@ -64,7 +65,7 @@ export default function SEO({ page, canonicalPath, article = false }) {
       else link.setAttribute("href", previousHref);
       document.title = previousTitle;
     };
-  }, [page, fallbackImage, canonicalPath, article]);
+  }, [page, siteNoIndex, fallbackImage, canonicalPath, article]);
 
   return null;
 }
