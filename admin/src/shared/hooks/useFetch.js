@@ -37,11 +37,18 @@ export function useFetch(fetcher, { enabled = true } = {}) {
   const current = enabled && result?.request.fetcher === fetcher ? result : null;
   const loading = enabled && current?.request !== request;
 
+  function updateData(update) {
+    setResult(previous => previous?.request === request
+      ? { ...previous, data: update(previous.data) }
+      : previous);
+  }
+
   return {
     // A refresh can keep the open form mounted, but a different record must load its own data.
     data: current?.data ?? null,
     loading,
     error: loading ? "" : current?.error ?? "",
     refetch,
+    updateData,
   };
 }

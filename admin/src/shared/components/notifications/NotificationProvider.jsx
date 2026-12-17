@@ -38,6 +38,7 @@ const NOTIFICATION_TYPES = {
 export function NotificationProvider({ children }) {
   const [notifications, setNotifications] = useState([]);
 
+  const nextId = useRef(0);
   const timers = useRef(new Map());
 
   const dismiss = useCallback((id) => {
@@ -59,7 +60,7 @@ export function NotificationProvider({ children }) {
       message = "",
       duration = 5000,
     }) => {
-      const id = crypto.randomUUID();
+      const id = ++nextId.current;
 
       setNotifications((previous) => [
         ...previous,

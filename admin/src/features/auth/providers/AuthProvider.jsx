@@ -34,76 +34,47 @@ export function AuthProvider({ children }) {
 
   const operationLock = useRef(false);
 
-  // Cancel previous session verification
   const cancelSessionCheck = useCallback(() => {
     sessionController.current?.abort();
     sessionController.current = null;
   }, []);
 
-  // Clear authentication state
   const clearAuth = useCallback(
     (message = "") => {
       cancelSessionCheck();
-
       setAdmin(null);
-
       setStatus(AUTH_STATUS.UNAUTHENTICATED);
-
       setSessionMessage(message);
     },
     [cancelSessionCheck]
   );
 
-  // Restore existing admin session
-  const restoreSession = useCallback(async () => {
+  const checkSession = useCallback(() => {
     cancelSessionCheck();
-
     const controller = new AbortController();
-
     sessionController.current = controller;
 
-    setStatus(AUTH_STATUS.LOADING);
-    setSessionMessage("");
-
-    try {
-      const data = await authApi.getMe(controller.signal);
-
-      if (controller.signal.aborted) {
-        return;
-      }
-
-      setAdmin(data);
-
-      setStatus(AUTH_STATUS.AUTHENTICATED);
-    } catch (error) {
-      if (
-        axios.isCancel(error) ||
-        controller.signal.aborted
-      ) {
-        return;
-      }
-
-      setAdmin(null);
-
-      if (error.response?.status === 401) {
-        setStatus(AUTH_STATUS.UNAUTHENTICATED);
-
-        return;
-      }
-
-      setStatus(AUTH_STATUS.ERROR);
-
-      setSessionMessage(
-        getErrorMessage(error, AUTH_MESSAGES.SESSION_ERROR)
-      );
-    } finally {
-      if (sessionController.current === controller) {
-        sessionController.current = null;
-      }
-    }
+    return authApi.getMe(controller.signal)
+      .then(profile => {
+        if (controller.signal.aborted) return;
+        setAdmin(profile);
+        setStatus(AUTH_STATUS.AUTHENTICATED);
+      })
+      .catch(error => {
+        if (controller.signal.aborted || axios.isCancel(error)) return;
+        setAdmin(null);
+        if (error.response?.status === 401) {
+          setStatus(AUTH_STATUS.UNAUTHENTICATED);
+          return;
+        }
+        setStatus(AUTH_STATUS.ERROR);
+        setSessionMessage(getErrorMessage(error, AUTH_MESSAGES.SESSION_ERROR));
+      })
+      .finally(() => {
+        if (sessionController.current === controller) sessionController.current = null;
+      });
   }, [cancelSessionCheck]);
 
-  // Listen for expired sessions
   useEffect(() => {
     const unsubscribe = subscribeAuthExpired(() => {
       clearAuth(AUTH_MESSAGES.SESSION_EXPIRED);
@@ -112,12 +83,16 @@ export function AuthProvider({ children }) {
     return unsubscribe;
   }, [clearAuth]);
 
-  // Restore session on application mount
   useEffect(() => {
-    restoreSession();
-
+    checkSession();
     return cancelSessionCheck;
-  }, [restoreSession, cancelSessionCheck]);
+  }, [checkSession, cancelSessionCheck]);
+
+  const restoreSession = useCallback(() => {
+    setStatus(AUTH_STATUS.LOADING);
+    setSessionMessage("");
+    return checkSession();
+  }, [checkSession]);
 
   // Prevent overlapping authentication mutations
   const runAuthOperation = useCallback(async (operation) => {
@@ -128,32 +103,24 @@ export function AuthProvider({ children }) {
     }
 
     operationLock.current = true;
-
     setIsSubmitting(true);
 
     try {
       return await operation();
     } finally {
       operationLock.current = false;
-
       setIsSubmitting(false);
     }
   }, []);
 
-  // Login
   const login = useCallback(
     (credentials) =>
       runAuthOperation(async () => {
         cancelSessionCheck();
         setSessionMessage("");
 
-        await authApi.login(credentials);
-
-        // Retrieve canonical admin profile
-        const profile = await authApi.getMe();
-
+        const profile = await authApi.login(credentials);
         setAdmin(profile);
-
         setStatus(AUTH_STATUS.AUTHENTICATED);
 
         return profile;
@@ -161,7 +128,6 @@ export function AuthProvider({ children }) {
     [runAuthOperation, cancelSessionCheck]
   );
 
-  // Logout
   const logout = useCallback(
     () =>
       runAuthOperation(async () => {
@@ -178,21 +144,17 @@ export function AuthProvider({ children }) {
             return;
           }
 
-          // Do not claim successful logout
-          // if the backend request failed.
           throw error;
         }
       }),
     [runAuthOperation, cancelSessionCheck, clearAuth]
   );
 
-  // Update profile
   const updateProfile = useCallback(
     (payload) =>
       runAuthOperation(async () => {
         const updatedAdmin =
           await authApi.updateProfile(payload);
-
         setAdmin(updatedAdmin);
 
         return updatedAdmin;
@@ -200,7 +162,6 @@ export function AuthProvider({ children }) {
     [runAuthOperation]
   );
 
-  // Change password
   const changePassword = useCallback(
     (payload) =>
       runAuthOperation(async () => {
@@ -211,7 +172,6 @@ export function AuthProvider({ children }) {
     [runAuthOperation, clearAuth]
   );
 
-  // Clear notification message
   const clearSessionMessage = useCallback(() => {
     setSessionMessage("");
   }, []);

@@ -1,25 +1,14 @@
-import { useCallback } from "react";
-
 import { useFetch } from "@/shared/hooks/useFetch";
 import { settingsApi } from "../api/settingsApi";
 
 export function useSettings() {
-  const fetchSettings = useCallback(
-    (signal) => settingsApi.getAll(signal),
-    []
-  );
+  const { data, loading, error, refetch, updateData } = useFetch(settingsApi.getAll);
 
-  const {
-    data,
-    loading,
-    error,
-    refetch,
-  } = useFetch(fetchSettings);
+  async function saveGroup(group, values) {
+    const saved = await settingsApi.updateGroup(group, values);
+    updateData(current => ({ ...current, [group]: saved }));
+    return saved;
+  }
 
-  return {
-    settings: data,
-    loading,
-    error,
-    refetch,
-  };
+  return { settings: data, loading, error, refetch, saveGroup };
 }

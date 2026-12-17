@@ -8,29 +8,21 @@ import { RefreshCw } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 
-import { PageHeader } from
-  "@/shared/components/PageHeader";
+import { PageHeader } from "@/shared/components/PageHeader";
 
-import { LoadingState } from
-  "@/shared/components/LoadingState";
+import { LoadingState } from "@/shared/components/LoadingState";
 
-import { ErrorState } from
-  "@/shared/components/ErrorState";
+import { ErrorState } from "@/shared/components/ErrorState";
 
-import { ConfirmDialog } from
-  "@/shared/components/ConfirmDialog";
+import { ConfirmDialog } from "@/shared/components/ConfirmDialog";
 
-import { useNotification } from
-  "@/shared/components/notifications/useNotification";
+import { useNotification } from "@/shared/components/notifications/useNotification";
 
-import { settingsApi } from "../api/settingsApi";
 import { useSettings } from "../hooks/useSettings";
 
-import { SettingsNavigation } from
-  "../components/SettingsNavigation";
+import { SettingsNavigation } from "../components/SettingsNavigation";
 
-import { SettingsForm } from
-  "../components/SettingsForm";
+import { SettingsForm } from "../components/SettingsForm";
 
 export default function SettingsPage() {
   const {
@@ -38,14 +30,13 @@ export default function SettingsPage() {
     loading,
     error,
     refetch,
+    saveGroup,
   } = useSettings();
 
   const notification = useNotification();
 
   const [activeGroup, setActiveGroup] =
     useState("general");
-
-  const [snapshot, setSnapshot] = useState(null);
 
   const [isDirty, setIsDirty] = useState(false);
 
@@ -55,17 +46,7 @@ export default function SettingsPage() {
   const [pendingAction, setPendingAction] =
     useState(null);
 
-  const [formVersion, setFormVersion] =
-    useState(0);
-
   const mutationLock = useRef(false);
-
-  useEffect(() => {
-    if (settings) {
-      setSnapshot(settings);
-      setFormVersion((previous) => previous + 1);
-    }
-  }, [settings]);
 
   useEffect(() => {
     if (!isDirty) return;
@@ -131,14 +112,13 @@ export default function SettingsPage() {
     }
 
     if (pendingAction.type === "refresh") {
-      setFormVersion((previous) => previous + 1);
       refetch();
     }
 
     setPendingAction(null);
   };
 
-  const saveGroup = async (group, values) => {
+  const handleSave = async (group, values) => {
     if (mutationLock.current) {
       throw new Error("An update is already in progress");
     }
@@ -146,47 +126,22 @@ export default function SettingsPage() {
     mutationLock.current = true;
 
     try {
-      await settingsApi.updateGroup(group, values);
-
-      // Fetch canonical settings after successful update.
-      let latest;
-
-      try {
-        latest = await settingsApi.getAll();
-      } catch {
-        notification.warning(
-          "Settings saved",
-          "Refresh the page to verify the latest values."
-        );
-
-        setSnapshot((previous) => ({
-          ...previous,
-          [group]: values,
-        }));
-
-        return values;
-      }
-
-      setSnapshot(latest);
-
-      notification.success(
-        "Settings updated successfully"
-      );
-
-      return latest[group];
+      const saved = await saveGroup(group, values);
+      notification.success("Settings updated successfully");
+      return saved;
 
     } finally {
       mutationLock.current = false;
     }
   };
 
-  if (loading && !snapshot) {
+  if (loading && !settings) {
     return (
       <LoadingState message="Loading website settings..." />
     );
   }
 
-  if (!snapshot) {
+  if (!settings) {
     return (
       <ErrorState
         title="Unable to load website settings"
@@ -231,14 +186,16 @@ export default function SettingsPage() {
           disabled={isSubmitting || loading}
         />
 
-        <SettingsForm
-          key={`${activeGroup}-${formVersion}`}
-          group={activeGroup}
-          data={snapshot[activeGroup]}
-          onSave={saveGroup}
-          onDirtyChange={setIsDirty}
-          onSubmittingChange={setIsSubmitting}
-        />
+        {loading ? <LoadingState message="Refreshing settings..." /> : (
+          <SettingsForm
+            key={activeGroup}
+            group={activeGroup}
+            data={settings[activeGroup]}
+            onSave={handleSave}
+            onDirtyChange={setIsDirty}
+            onSubmittingChange={setIsSubmitting}
+          />
+        )}
 
       </div>
 

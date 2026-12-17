@@ -1,7 +1,6 @@
 import axiosInstance from "@/api/axiosInstance";
 
 export const authApi = {
-  // Admin login
   login: async (credentials) => {
     const response = await axiosInstance.post(
       "/auth/login",
@@ -14,7 +13,6 @@ export const authApi = {
     return response.data.data;
   },
 
-  // Get authenticated admin
   getMe: async (signal) => {
     const response = await axiosInstance.get("/auth/me", {
       signal,
@@ -23,7 +21,6 @@ export const authApi = {
     return response.data.data;
   },
 
-  // Admin logout
   logout: async () => {
     const response = await axiosInstance.post(
       "/auth/logout",
@@ -36,7 +33,6 @@ export const authApi = {
     return response.data.data;
   },
 
-  // Update admin profile
   updateProfile: async (data) => {
     const response = await axiosInstance.patch(
       "/auth/profile",
@@ -46,7 +42,6 @@ export const authApi = {
     return response.data.data;
   },
 
-  // Change password
   changePassword: async (data) => {
     const response = await axiosInstance.patch(
       "/auth/change-password",

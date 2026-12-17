@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 
 import { LoaderCircle, LogOut } from "lucide-react";
 
@@ -22,11 +22,11 @@ export function LogoutDialog({ open, onOpenChange }) {
 
   const [error, setError] = useState("");
 
-  useEffect(() => {
-    if (!open) {
-      setError("");
-    }
-  }, [open]);
+  function changeOpen(nextOpen) {
+    if (isSubmitting) return;
+    if (!nextOpen) setError("");
+    onOpenChange(nextOpen);
+  }
 
   const handleLogout = async () => {
     setError("");
@@ -43,11 +43,7 @@ export function LogoutDialog({ open, onOpenChange }) {
   return (
     <AlertDialog
       open={open}
-      onOpenChange={(value) => {
-        if (!isSubmitting) {
-          onOpenChange(value);
-        }
-      }}
+      onOpenChange={changeOpen}
     >
       <AlertDialogContent>
         <AlertDialogHeader>
@@ -79,7 +75,7 @@ export function LogoutDialog({ open, onOpenChange }) {
             type="button"
             variant="outline"
             disabled={isSubmitting}
-            onClick={() => onOpenChange(false)}
+            onClick={() => changeOpen(false)}
           >
             Cancel
           </Button>
