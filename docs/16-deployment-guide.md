@@ -4,7 +4,6 @@ This document defines environment variables, build commands, and deployment cons
 
 > [!IMPORTANT]
 > **Pending Infrastructure Decisions (TBD):**
-> - **Media Storage Provider:** Cloudinary vs. persistent local disk storage (`server/uploads/`).
 > - **Deployment Platform:** Final hosting provider(s) for Node.js backend, MongoDB (e.g., Atlas), and static React frontends remain **TBD**.
 
 ---
@@ -28,9 +27,12 @@ VITE_APP_NAME=Miaansh Aviation Admin
 VITE_API_BASE_URL=http://localhost:5000/api/v1
 VITE_APP_NAME=Miaansh Aviation
 VITE_SITE_URL=http://localhost:5173
+VITE_ALLOW_INDEXING=false
 ```
 
 ---
+
+Enable indexing only for an approved public production build. The [client guide](11-client-website.md#search-visibility) explains the sitemap path and the independent site-wide no-index setting.
 
 ## 2. Local development
 
@@ -65,5 +67,5 @@ Deploy the backend before the admin and public clients so the page banner accept
 - [ ] Public and admin hosts serve `index.html` for direct navigation to React routes
 - [ ] Reverse proxy settings verified for client IP detection and rate limits
 - [ ] MongoDB Atlas / managed MongoDB network access & automated backups configured
-- [ ] Media storage provider (**Cloudinary vs. persistent volume**) finalized and verified across restarts
+- [ ] Cloudinary credentials and folder verified with an authorized upload, replacement and delivery check
 - [ ] `GET /api/v1/health` (or equivalent health check) verified

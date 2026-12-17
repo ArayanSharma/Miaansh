@@ -22,11 +22,27 @@ Start with the [manager handover](./docs/19-manager-handover.md) for the current
 
 | Command | Directory | Purpose |
 | --- | --- | --- |
-| `npm run lint` | `client/` | Public site ESLint |
+| `npm run lint` | Each app | ESLint for the public client, admin dashboard and server |
 | `npm run build` | `client/`, `admin/` | Production assets in each app's `dist/` |
 | `npm run preview` | `client/`, `admin/` | Serve the build locally |
 | `npm test` | `server/` | Node tests for CMS schemas and the HTTP boundary |
 | `npm start` | `server/` | Start the Express process |
+
+## Architecture and API integration
+
+The browser apps use JavaScript, React Router, Axios, Hooks and Context. Admin uses Tiptap for rich articles. Public routes load page templates on demand. Express validates requests, applies publication and access rules, then reads or writes MongoDB through Mongoose. Cloudinary holds image files. The CMS stores stable Media IDs so replacement can update multiple placements.
+
+| Directory | Responsibility |
+| --- | --- |
+| `client/src/features` | CMS pages, service and article templates, gallery filters, travel forms and newsletter subscription |
+| `admin/src/features` | Session management, editing, customer follow-up, subscribers and website settings |
+| `client/src/shared`, `admin/src/shared` | App-specific reusable UI, hooks and utilities |
+| `server/src/routes`, `server/src/modules` | API registration, validation, controllers, business rules and models |
+| `server/src/common`, `server/tests` | Shared middleware and utilities, unit tests and HTTP integration tests |
+
+Both browser apps use `VITE_API_BASE_URL=http://localhost:5000/api/v1` and `VITE_APP_NAME`. Set the client's `VITE_SITE_URL=http://localhost:5173` and leave `VITE_ALLOW_INDEXING=false` for local and staging builds. Server `CLIENT_URL` and `ADMIN_URL` must match the browser origins. See the [environment and database checklist](docs/19-manager-handover.md#running-a-development-copy) for the full list.
+
+Under `/api/v1`, published content comes from `pages`, `services`, `blogs`, `gallery`, `banners`, `faqs`, `testimonials` and `settings`. Both travel forms post to `enquiries`. General messages use `contacts`. Newsletter consent goes to `newsletters/subscribe`. The admin Axios instance sends HTTP-only session cookies and coordinates refresh requests. Use `auth` for sessions and `admin` for protected resource operations. See the [module guide](docs/10-admin-dashboard.md).
 
 ## Where to make a change
 
@@ -42,6 +58,28 @@ Start with the [manager handover](./docs/19-manager-handover.md) for the current
 | Debug authentication | [Admin auth provider](./admin/src/features/auth/providers/AuthProvider.jsx), [Axios interceptor](./admin/src/api/axiosInstance.js), and [server auth module](./server/src/modules/auth/) |
 | Change enquiry management | [Admin enquiries](./admin/src/features/enquiries/) and [server enquiries](./server/src/modules/enquiries/) |
 | Update site branding, contact links, and defaults | Admin **Website Settings** and the [settings API](./server/src/modules/settings/) |
+
+## Build and release
+
+Run lint in all three apps, then the server tests and both frontend builds. Build with the intended public environment variables because Vite embeds them in the static bundles. The release artifacts are `admin/dist/` and `client/dist/`. Each requires an SPA fallback to its own `index.html` for deep links. The API runs separately with `NODE_ENV=production`, `npm ci --omit=dev` and `npm start` in `server/`. Check health, protected access and public routes before sign-off. See the [deployment guide](docs/16-deployment-guide.md) for operational checks.
+
+## Troubleshooting and limits
+
+| Symptom | First checks |
+| --- | --- |
+| Sign-in or refresh fails | Use consistent hostnames, confirm the admin origin and check browser cookie settings. Avoid mixing localhost and 127.0.0.1 |
+| A page or photo is missing | Verify page publication, section visibility, active categories, image references and the actual CMS slug |
+| A request returns 429 | Respect the retry interval. Repeated broad browser sweeps can exhaust the API request limit |
+| A saved CMS change is missing | Reload the public route, inspect its JSON response and confirm both apps point to the same API |
+| An image cannot be archived | Remove references from all records, including drafts. Archival preserves the original asset |
+
+Metadata is applied after JavaScript runs. Some crawlers may miss it. Newsletter storage has no delivery service. Service publication and legal content depend on business approval. The [acceptance tracker](docs/18-task-tracker.md) records outstanding reviews.
+
+## Contributing
+
+1. Review Git status and isolate your changes. Use the existing feature folder and shared controls. Keep API and database changes backward compatible or agree on a migration first.
+2. Validate input in Express even when the form also validates it. Keep secrets, personal data and local exports out of Git. Use disposable data for write tests.
+3. Add regression coverage, run the checks above and inspect `git diff --check`. Review loading, error, empty, keyboard and mobile states for UI changes. Update the relevant guide and commit focused changes with their lockfiles.
 
 ## Technical references
 

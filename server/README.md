@@ -9,7 +9,7 @@ The Express API serves public content and handles customer enquiries. It protect
 3. For a new development database, set `ADMIN_NAME`, `ADMIN_EMAIL`, and `ADMIN_PASSWORD`. Run `npm run seed:admin`, `npm run seed:settings`, `npm run seed:pages` and `npm run seed:sections` in order. For initial service and category records run `npm run seed:services`, `npm run seed:blog-categories` and `npm run seed:gallery-categories`. Use the CMS to review and publish content.
 4. Run `npm run dev` (Node watch mode) and check [API health](http://localhost:5000/api/v1/health). Run `npm start` for the normal server process.
 
-Check the [database notes](../docs/06-database-design.md) for the enquiry retry index. Use `npm test` for the CMS schema tests and isolated HTTP integration tests. Test HTTP requests use a loopback listener and fixture model methods and require neither a database connection nor Cloudinary.
+Check the [database notes](../docs/06-database-design.md) for the enquiry retry index. Run `npm run lint` for source and test files. Use `npm test` for the CMS schema tests and isolated HTTP integration tests. Test HTTP requests use a loopback listener and fixture model methods and require neither a database connection nor Cloudinary.
 
 ## Code map
 

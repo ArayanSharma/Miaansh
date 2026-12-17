@@ -4,13 +4,13 @@
 
 | Application | Command | Coverage |
 | --- | --- | --- |
-| Server | `npm test` | Node test runner, CMS schema validation, seeds, media references, and HTTP request boundaries |
+| Server | `npm run lint` and `npm test` | Node test runner, CMS schema validation, seeds, media references, and HTTP request boundaries |
 | Client | `npm run lint` and `npm run build` | ESLint and production build |
-| Admin | `npm run build` | Production build and route chunks |
+| Admin | `npm run lint` and `npm run build` | Production build and route chunks |
 
 The server HTTP tests listen on loopback and stub model calls. They exercise CORS preflight, CSRF, protected endpoints, login, refresh, logout, password change, multipart media validation, banner schedule filters, enquiry and contact intake, enquiry status history and CSV export, and production error redaction. They work with fixture credentials and run without MongoDB or Cloudinary.
 
-Admin currently has no app-local lint command. For a diagnostic check from `admin/`, run `node ../client/node_modules/eslint/bin/eslint.js --config ../client/eslint.config.js src` after both frontends are installed. See the [audit report](./refactoring-report.md) for the baseline findings.
+Run each command inside its own app. Use `npm audit` per lockfile and `git diff --check` for whitespace. The repository uses JavaScript and JSX. There is no separate TypeScript check or configured formatter.
 
 ## Release verification
 

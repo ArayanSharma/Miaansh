@@ -67,15 +67,23 @@ Under `/api/v1`, read `pages`, `services`, `blogs`, `gallery`, `settings` and [s
 
 | Check | Observed result |
 | --- | --- |
-| Client lint, client and admin production builds | Passed. Vite reported chunks over 500 kB |
-| Server `npm test` | 40 passed, zero failed. Seven regression tests added |
+| All three lint commands, client and admin production builds | Passed. After route splitting, public and admin entry bundles measured approximately 427 and 387 kB minified, respectively |
+| Server `npm test` | 43 passed, zero failed, including malformed input, literal search and spreadsheet export checks |
 | Isolated HTTP exercise | 109 checks across 16 workflow groups passed, including publication, authentication, consent, duplicate retries, history and media safeguards |
 | Headless Chrome | 144 public, 171 admin and 63 additional draft-copy width checks passed without document overflow across nine widths from 320 to 1920 px |
 | Browser interactions | Menu, service preselection, both forms, gallery pagination, retry and keyboard navigation, blog filtering, carousel, pagination, article editing and newsletter intake exercised |
 | Search visibility | One H1, canonical and Twitter title checked across 16 public routes. Global no-index tested on and off against a browser page and all three XML feeds |
-| Dependencies | Production dependency audits reported zero advisories for all apps. Full server audit also clear after removing the old file watcher |
+| Dependencies | Full npm audits reported zero advisories across all three lockfiles at review time |
 
-The extra HTTP and browser checks used a disposable local database, test account and temporary scripts. Only the repository tests run under `npm test`. Repeated browser sweeps reached the API rate limit. A fresh isolated run passed with only the expected missing-page 404. Test services and fixtures were removed. No production writes were performed.
+A follow-up Chrome check against built assets used simulated HTTP responses for 14 public routes at three widths, custom slug redirects, protected login, settings save and discard, editor loading and logout. The public and admin entry bundle measurements exclude lazy chunks. The separate earlier HTTP and browser checks used a disposable local database, test account and temporary scripts. Only the repository tests run under `npm test`. Repeated browser sweeps reached the API rate limit. A fresh isolated run passed with only the expected missing-page 404. Test services and fixtures were removed. No production writes were performed.
+
+## Code review follow-up
+
+- Admin and server now have independent ESLint commands. The dashboard reuses the login profile and settings update responses. Its authenticated layout loads after session verification. A local counter keeps notifications available when the browser lacks secure UUID support.
+- Public custom slugs use the page key returned by the CMS. Page templates share routing logic and the public layout can recover from a failed page bundle. The entry bundles previously measured about 507 kB for the client and 514 kB for admin.
+- Server modules share literal search escaping and CSV cell handling. Auth and admin responses prevent caching, and malformed JSON responses omit input fragments.
+- The review retained unused scaffold candidates because automatic approval review declined bulk deletion based on static reachability. Confirm ownership and indirect usage before retiring specific files. The previous audit report is historical.
+- Use `git diff --name-status 8fbd0eb HEAD` to inspect the changes since the previous handover. No API contract, database schema or CMS content was changed in this follow-up.
 
 ## Decisions before release
 

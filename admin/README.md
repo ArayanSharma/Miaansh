@@ -8,7 +8,7 @@ This dashboard is the single-admin CMS for pages, sections, banners, services, m
 2. Point `VITE_API_BASE_URL` at the Express API, including `/api/v1`. Use the same hostname as the backend's configured `ADMIN_URL`. The development defaults are `http://localhost:5000/api/v1` and `http://localhost:5174`.
 3. Start the [server](../server/README.md), run `npm run dev`, and open [Admin Login](http://localhost:5174/login).
 
-Run `npm run build` for the production build and `npm run preview` to serve it locally. The app currently has no standalone lint script.
+Run `npm run lint` to check the dashboard source, `npm run build` for the production build and `npm run preview` to serve it locally.
 
 ## Code and workflows
 

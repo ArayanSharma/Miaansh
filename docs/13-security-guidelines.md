@@ -48,4 +48,5 @@ Multer holds uploads in memory, limits each image to 5 MiB and allows up to five
 - **Never commit `.env` files** containing database URIs, JWT secrets, or storage credentials.
 - Maintain `.env.example` in `server/`, `admin/`, and `client/` with placeholder keys only.
 - Validate required server environment variables at boot in `server/src/config/env.js` and fail fast if critical secrets are missing.
+- Auth and admin responses send `Cache-Control: no-store`. Malformed request bodies receive a generic error so input fragments stay out of the response.
 - Production `5xx` responses omit error details. Request failure logs contain the status, method, and matched route pattern.

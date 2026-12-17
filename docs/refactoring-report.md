@@ -1,5 +1,7 @@
 # Miaansh Aviation audit and refactoring report
 
+> Historical review. For the current code, setup and verification results, see the [manager handover](19-manager-handover.md).
+
 The review covered the Express API, React admin dashboard, and React public site. It examined authentication and sessions, media, pages and sections, banners, services, gallery and blog categories, testimonials, FAQs, enquiries, contacts, and settings. It also checked route registration, model and validation boundaries, hooks, form integration, dependency manifests, deployment configuration, and documentation.
 
 The existing feature-based structure gives each module a clear entry point. Express modules own data and publication rules. The admin edits CMS records through the REST API, and the client renders published sections through the section registry. Both frontends already had centralized Axios clients, reusable loading and error components, and existing form validation. Those conventions provided the basis for the refactor.
