@@ -18,4 +18,4 @@
 
 ## Acceptance
 
-Use the [testing procedure](15-testing-strategy.md) with isolated data. Business approval is required for claims, imagery, contact destinations and legal content. The [handover](19-manager-handover.md) separates these dependencies from development results.
+Use the [testing procedure](15-testing-strategy.md) with isolated data. Business approval is required for claims, imagery, contact destinations and legal content. The [acceptance tracker](18-task-tracker.md) separates these dependencies from development results.

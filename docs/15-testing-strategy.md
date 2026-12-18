@@ -30,4 +30,4 @@ Use a dedicated development database and a separate uploads directory when exerc
 5. At 320, 375, 390, 640, 768, 1024, 1280, 1440 and 1920 CSS pixels check document width, menus, forms, headings, image crops, dialogs, focus, reduced motion and readability. Verify one H1, a canonical and social tags after loading. Check private routes without cookies.
 6. Use synthetic data to exercise upload, replacement, referenced image rejection and archival. Clear only test fixtures. Compare retrieved bytes with the stored file and confirm private files return 401 without a session.
 
-The API limits bursts of repeated visits from the same address. Respect the retry interval when repeating browser runs. Keep any test-only changes isolated. See [handover results](19-manager-handover.md) for executed checks and limitations.
+The API limits bursts of repeated visits from the same address. Respect the retry interval when repeating browser runs. Keep any test-only changes isolated. See the [acceptance tracker](18-task-tracker.md) for verified items and open checks.

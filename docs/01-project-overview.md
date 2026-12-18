@@ -10,4 +10,4 @@ Miaansh Aviation is a public aviation website with a single-administrator CMS. V
 
 The two browser applications use the same versioned API. MongoDB holds the relationships between editorial records and media. The server resolves Media IDs for public display. Publishing a service or article makes it eligible for its shared detail template.
 
-Start with the [manager handover](19-manager-handover.md) for setup, test evidence and outstanding approvals. Use the [architecture](04-system-architecture.md) and [API guide](07-api-documentation.md) for implementation details.
+Start with the [root README](../README.md) and [acceptance tracker](18-task-tracker.md) for setup, verification status and outstanding approvals. Use the [architecture](04-system-architecture.md) and [API guide](07-api-documentation.md) for implementation details.

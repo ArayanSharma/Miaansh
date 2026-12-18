@@ -10,7 +10,7 @@ Miaansh Aviation is a CMS-managed aviation services website. Visitors browse avi
 
 The frontends use Tailwind CSS, shadcn/ui, Lucide, React Router, Axios, and React Hook Form. Zod validates forms and API inputs. Each application has its own dependencies and lockfile.
 
-Start with the [manager handover](./docs/19-manager-handover.md) for the current development status, release dependencies and verification results. Contact Us and charter requests share Enquiries. General Contacts and newsletter subscriptions have separate records.
+See the [acceptance tracker](./docs/18-task-tracker.md) for the current development status, outstanding approvals and verification results. Contact Us and charter requests share Enquiries. General Contacts and newsletter subscriptions have separate records.
 
 ## Local setup
 
@@ -40,7 +40,7 @@ The browser apps use JavaScript, React Router, Axios, Hooks and Context. Admin u
 | `server/src/routes`, `server/src/modules` | API registration, validation, controllers, business rules and models |
 | `server/src/common`, `server/tests` | Shared middleware and utilities, unit tests and HTTP integration tests |
 
-Both browser apps use `VITE_API_BASE_URL=http://localhost:5000/api/v1` and `VITE_APP_NAME`. Set the client's `VITE_SITE_URL=http://localhost:5173` and leave `VITE_ALLOW_INDEXING=false` for local and staging builds. Server `CLIENT_URL` and `ADMIN_URL` must match the browser origins. See the [environment and database checklist](docs/19-manager-handover.md#running-a-development-copy) for the full list.
+Both browser apps use `VITE_API_BASE_URL=http://localhost:5000/api/v1` and `VITE_APP_NAME`. Set the client's `VITE_SITE_URL=http://localhost:5173` and leave `VITE_ALLOW_INDEXING=false` for local and staging builds. Server `CLIENT_URL` and `ADMIN_URL` must match the browser origins. See each app's `.env.example` and the [deployment guide](docs/16-deployment-guide.md) for environment configuration.
 
 Under `/api/v1`, published content comes from `pages`, `services`, `blogs`, `gallery`, `banners`, `faqs`, `testimonials` and `settings`. Both travel forms post to `enquiries`. General messages use `contacts`. Newsletter consent goes to `newsletters/subscribe`. The admin Axios instance sends HTTP-only session cookies and coordinates refresh requests. Use `auth` for sessions and `admin` for protected resource operations. See the [module guide](docs/10-admin-dashboard.md).
 

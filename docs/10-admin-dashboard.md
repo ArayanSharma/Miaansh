@@ -1,6 +1,6 @@
 # 10. Admin dashboard
 
-Sign in at [localhost:5174/login](http://localhost:5174/login) after [initial setup](19-manager-handover.md). The dashboard uses a single primary administrator. Use the admin origin for all paths below.
+Sign in at [localhost:5174/login](http://localhost:5174/login) after [initial setup](../server/README.md#local-setup). The dashboard uses a single primary administrator. Use the admin origin for all paths below.
 
 | Path | Workflow |
 | --- | --- |

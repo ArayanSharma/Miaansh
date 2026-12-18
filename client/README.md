@@ -17,4 +17,4 @@ Run `npm run lint` for ESLint, `npm run build` for the production bundle, and `n
 - [Axios](./src/api/axiosInstance.js) handles HTTP requests. [usePublicResource](./src/shared/hooks/usePublicResource.js) handles simple resource loading, cancellation, and retry.
 - [SEO](./src/shared/components/SEO.jsx) reads page metadata, with site defaults supplied by CMS settings. Verify published records and section visibility in [Admin](../admin/README.md) when content is missing.
 
-See the [client architecture notes](../docs/11-client-website.md) and [handover](../docs/19-manager-handover.md) for test results and limitations.
+See the [client architecture notes](../docs/11-client-website.md) and [acceptance tracker](../docs/18-task-tracker.md) for verification status and open items.

@@ -1,6 +1,6 @@
 # Miaansh Aviation audit and refactoring report
 
-> Historical review. For the current code, setup and verification results, see the [manager handover](19-manager-handover.md).
+> Historical review. For the current setup and verification status, see the [root README](../README.md) and [acceptance tracker](18-task-tracker.md).
 
 The review covered the Express API, React admin dashboard, and React public site. It examined authentication and sessions, media, pages and sections, banners, services, gallery and blog categories, testimonials, FAQs, enquiries, contacts, and settings. It also checked route registration, model and validation boundaries, hooks, form integration, dependency manifests, deployment configuration, and documentation.
 

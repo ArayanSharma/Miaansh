@@ -30,7 +30,7 @@ Snapshot for 17 December 2026. The original planning phases have been replaced b
 
 | Owner | Acceptance needed | Count |
 | --- | --- | ---: |
-| Business | Seven draft services. See the [per-service register](19-manager-handover.md#service-register) | 7 |
+| Business | Seven draft services pending business review and publication | 7 |
 | Business | Confirm phone and email, office hours and map, social and WhatsApp ownership, legal documents | 4 |
 | Manager | Review design against approved references and confirm acceptance of the implemented CMS scope | 2 |
 | QA | Production volume verification and broad physical-device/accessibility testing | 2 |
